@@ -88,7 +88,7 @@ $('#detail-buy').addEventListener('click',()=>{
 });
 $('#year').textContent=new Date().getFullYear();
 $('#detail-back-button').addEventListener('click',()=>{
- if(document.referrer && new URL(document.referrer).origin===location.origin && history.length>1){history.back();}
+ if(history.length>1){history.back();}
  else {location.href='./';}
 });
 const menuToggle=$('#detail-menu-toggle'),menuPanel=$('#detail-menu-panel');
