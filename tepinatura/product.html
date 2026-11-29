@@ -12,10 +12,18 @@
 <header class="shop-header">
 <a class="brand" href="../" aria-label="Kembali ke Tepidaun"><img src="../assets/logo/logo-tepidaun.png" alt="Tepidaun"></a>
 <a class="shop-name" href="./">TEPINATURA</a>
-<div class="header-tools"><a class="detail-back" href="./">← Kembali ke produk</a></div>
+<div class="header-tools">
+<button class="menu-button" id="detail-menu-toggle" type="button" aria-label="Buka kategori" aria-expanded="false"><span></span><span></span></button>
+<nav class="menu-panel detail-menu-panel" id="detail-menu-panel" aria-label="Kategori produk">
+<a href="./?category=Hasil%20Alam">Hasil Alam</a>
+<a href="./?category=Kebutuhan%20Tanam">Kebutuhan Tanam</a>
+<a href="./?category=Tanaman">Tanaman</a>
+<a href="./?category=Produk%20Pilihan">Produk Pilihan</a>
+</nav>
+</div>
 </header>
 <main class="detail-main">
-<nav class="detail-breadcrumb"><a href="./">Tepinatura</a><span> / </span><span id="detail-category">Produk</span></nav>
+<nav class="detail-breadcrumb"><a id="detail-back-link" href="./">Tepi Natura</a><span> / </span><span id="detail-category">Produk</span></nav>
 <div id="detail-loading" class="detail-loading">Memuat detail produk…</div>
 <section id="detail-content" class="detail-layout" hidden>
 <div class="detail-gallery">
