@@ -196,7 +196,7 @@ async function loadProducts() {
       .order('sort_order', {ascending:true}),
     catalogClient
       .from('product_variants')
-      .select('id,product_id,option_value,price,stock,sort_order')
+      .select('id,product_id,option_value,price,stock,weight_grams,sort_order')
       .eq('is_active', true)
       .order('sort_order', {ascending:true})
   ]);
@@ -525,8 +525,9 @@ async function fetchShippingQuote() {
     resetShippingQuote();
     return;
   }
-  if (!Number.isFinite(Number(product.weightGrams)) || Number(product.weightGrams) < 1) {
-    resetShippingQuote('Berat produk belum diatur. Silakan hubungi admin.');
+  const shippingWeight = variant ? Number(variant.weight_grams) : Number(product.weightGrams);
+  if (!Number.isFinite(shippingWeight) || shippingWeight < 1) {
+    resetShippingQuote(variant ? 'Berat variasi belum diatur. Silakan hubungi admin.' : 'Berat produk belum diatur. Silakan hubungi admin.');
     return;
   }
 
@@ -546,7 +547,7 @@ async function fetchShippingQuote() {
     'apikey': SUPABASE_PUBLISHABLE_KEY,
     'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY
   };
-  const weight = Math.ceil(Number(product.weightGrams) * quantity);
+  const weight = Math.ceil(shippingWeight * quantity);
   const dimensionsKnown = /5\s?l/i.test(product.name || '');
   const tasks = [];
   const errors = [];
