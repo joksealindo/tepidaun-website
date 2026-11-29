@@ -189,5 +189,8 @@
 /* Warna placeholder pada dropdown form pemesanan */
 #order-form select:invalid{color:#a1a1a0}
 
+/* Saat dropdown dibuka tetapi belum ada opsi yang dipilih */
+#order-form select:invalid:focus{color:#1c1b17}
+
 /* Warna teks dropdown setelah pilihan dipilih */
 #order-form select:valid{color:#1c1b17}
