@@ -101,7 +101,7 @@ function renderVariantOptions(preferred=''){
  variantSelect.required=!!list.length;
  variantSelect.disabled=!list.length;
  variantSelect.innerHTML='<option value="">Pilih variasi</option>';
- list.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.option_value+' — '+formatPrice(v.price);variantSelect.append(o)});
+ list.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.option_value;variantSelect.append(o)});
  variantSelect.value=list.some(v=>v.id===previous)?previous:'';
 }
 const formatPrice = value => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(Number(value || 0));
