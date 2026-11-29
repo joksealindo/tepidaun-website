@@ -93,7 +93,10 @@ const cart = [];
 const productSelect = $('#order-product');
 const formatPrice = value => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(Number(value || 0));
 
-function escapeAttribute(value=''){return String(value).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));}
+function escapeAttribute(value=''){
+  const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+  return String(value).replace(/[&<>"']/g, character => entities[character]);
+}
 
 function renderProducts(list = products) {
   $$('.product-rail').forEach(rail => {
