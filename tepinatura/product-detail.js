@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 const SUPABASE_URL='https://woiwusrwbrsrabswjxal.supabase.co';
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzYWJzd2p4YWwiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5NTY4NDA2NSwiZXhwIjoyMTEyNjAwNjV9.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
 let product=null,variants=[],selected=null;
