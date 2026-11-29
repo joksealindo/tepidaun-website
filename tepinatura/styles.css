@@ -181,3 +181,7 @@
 }
 
 .map-help{color:#d13600}
+
+
+/* Warna teks placeholder pada form pemesanan */
+#order-form input::placeholder{color:#a1a1a0;opacity:1}
