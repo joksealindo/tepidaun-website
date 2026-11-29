@@ -6,11 +6,11 @@
 <title>Detail Produk — Tepinatura</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-5"><link rel="stylesheet" href="product-detail.css?v=20261129-2">
+<link rel="stylesheet" href="styles.css?v=20261129-5"><link rel="stylesheet" href="product-detail.css?v=20261129-4">
 </head>
 <body>
 <header class="shop-header">
-<a class="brand" href="../" aria-label="Kembali ke Tepidaun"><img src="../assets/logo/logo-tepidaun.png" alt="Tepidaun"></a>
+<button class="detail-back-button" id="detail-back-button" type="button" aria-label="Kembali ke halaman sebelumnya">&lt;</button>
 <a class="shop-name" href="./">TEPINATURA</a>
 <div class="header-tools">
 <button class="menu-button" id="detail-menu-toggle" type="button" aria-label="Buka kategori" aria-expanded="false"><span></span><span></span></button>
@@ -23,7 +23,7 @@
 </div>
 </header>
 <main class="detail-main">
-<nav class="detail-breadcrumb"><a id="detail-back-link" href="./">Tepi Natura</a><span> / </span><span id="detail-category">Produk</span></nav>
+
 <div id="detail-loading" class="detail-loading">Memuat detail produk…</div>
 <section id="detail-content" class="detail-layout" hidden>
 <div class="detail-gallery">
@@ -31,7 +31,7 @@
 
 </div>
 <div class="detail-info">
-<p class="detail-eyebrow">PILIHAN TEPINATURA</p>
+
 <h1 id="detail-name"></h1>
 <div id="detail-price" class="detail-price"></div>
 <p id="detail-description" class="detail-description"></p>
@@ -40,12 +40,12 @@
 <div id="detail-variant-list" class="detail-variant-list"></div>
 </div>
 <div class="detail-stock" id="detail-stock"></div>
-<div class="detail-actions"><button id="detail-buy" class="primary-button" type="button">Beli sekarang <span>→</span></button></div>
-<p class="detail-note">Informasi produk dan ketersediaan dapat berubah. Pesanan akan dikonfirmasi sebelum pengiriman.</p>
+<div class="detail-actions"><button id="detail-buy" class="primary-button" type="button">Beli sekarang</button></div>
+
 </div>
 </section>
 <section class="detail-description-section" id="detail-description-section" hidden><h2>Deskripsi produk</h2><div id="detail-long-description"></div></section>
 </main>
 <footer class="shop-footer"><a href="../">TEPIDAUN</a><span>TEPINATURA · Pilihan produk alami dari alam sekitar</span><small>© <span id="year"></span> Tepidaun</small></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="product-detail.js?v=20261129-3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="product-detail.js?v=20261129-4"></script>
 </body></html>
