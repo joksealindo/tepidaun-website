@@ -4,12 +4,18 @@ const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const money=n=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(n||0));
 const renderPrice=n=>'<span class="price-currency">Rp</span><span class="price-amount">'+money(n)+'</span>';
-let product=null,variants=[],selected=null;
+let product=null,variants=[],selected=null,variantImageLayer=null;
 const categoryNames=['Hasil Alam','Kebutuhan Tanam','Tanaman','Produk Pilihan'];
 const categorySlug=name=>({'Hasil Alam':'hasil-alam','Kebutuhan Tanam':'kebutuhan-tanam','Tanaman':'tanaman','Produk Pilihan':'produk-pilihan'})[name]||'';
 const detailParams=new URLSearchParams(location.search);
 let sourceCategory=detailParams.get('category')||'';
 function showError(message){$('#detail-loading').textContent=message}
+function setVariantImage(path){
+ if(!variantImageLayer)return;
+ if(!path){variantImageLayer.hidden=true;return}
+ const url=db.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+ const image=variantImageLayer.querySelector('img');image.src=url;image.alt='Gambar variasi '+(selected?.option_value||'produk');variantImageLayer.hidden=false;
+}
 function selectVariant(v){
  selected=v;
  document.querySelectorAll('[data-variant-id]').forEach(b=>b.classList.toggle('active',b.dataset.variantId===v.id));
@@ -21,7 +27,8 @@ function renderGallery(media){
  if(!images.length&&product.image_path)images.push(db.storage.from('product-images').getPublicUrl(product.image_path).data.publicUrl);
  const gallery=$('.detail-main-image');
  if(!images.length){gallery.innerHTML='<div class="detail-gallery-empty">Gambar belum tersedia</div>';return}
- gallery.innerHTML='<div class="detail-image-track">'+images.map((url,i)=>'<div class="detail-image-slide"><img src="'+url+'" alt="'+(product.name||'Foto produk')+'"></div>').join('')+'</div><span class="detail-image-count" aria-live="polite">1 / '+images.length+'</span>';
+ gallery.innerHTML='<div class="detail-image-track">'+images.map((url,i)=>'<div class="detail-image-slide"><img src="'+url+'" alt="'+(product.name||'Foto produk')+'"></div>').join('')+'</div><span class="detail-image-count" aria-live="polite">1 / '+images.length+'</span><div class="detail-variant-image" hidden><img alt=""></div>';
+ variantImageLayer=gallery.querySelector('.detail-variant-image');
  const track=gallery.querySelector('.detail-image-track');
  const count=gallery.querySelector('.detail-image-count');
  let current=0,startX=0,startY=0,dragging=false;
@@ -75,7 +82,7 @@ $('#detail-name').textContent=p.name;$('#detail-description').textContent=p.shor
  if(!v.error&&v.data?.length){
   variants=v.data;$('#detail-variant-wrap').hidden=false;$('#detail-option-label').textContent=variants[0].option_name||'Pilih variasi';
   $('#detail-variant-list').innerHTML=variants.map(x=>'<button type="button" data-variant-id="'+x.id+'">'+x.option_value+'</button>').join('');
-  $('#detail-variant-list').addEventListener('click',e=>{const b=e.target.closest('[data-variant-id]');if(!b)return;const x=variants.find(y=>y.id===b.dataset.variantId);if(x)selectVariant(x)});
+  $('#detail-variant-list').addEventListener('click',e=>{const b=e.target.closest('[data-variant-id]');if(!b)return;const x=variants.find(y=>y.id===b.dataset.variantId);if(!x)return;if(selected?.id===x.id){if(x.image_path){const isVisible=variantImageLayer&&!variantImageLayer.hidden;setVariantImage(isVisible?null:x.image_path)}return}selectVariant(x);setVariantImage(x.image_path)});
   selectVariant(variants[0]);
  }else{$('#detail-price').innerHTML=renderPrice(p.price);$('#detail-stock').textContent=p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}
  $('#detail-loading').hidden=true;$('#detail-content').hidden=false;
