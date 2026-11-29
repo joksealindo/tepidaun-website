@@ -40,11 +40,12 @@
   .form-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px}
   .form-grid .full{grid-column:1/-1}
   .variant-row{
-    grid-template-columns:minmax(180px,1.4fr) minmax(130px,.9fr) minmax(100px,.65fr) minmax(190px,1.3fr) auto;
+    grid-template-columns:minmax(180px,1.35fr) minmax(125px,.9fr) minmax(90px,.65fr) minmax(180px,1.25fr) auto auto;
     gap:12px;
     align-items:end;
   }
-  .variant-row .remove-variant{align-self:end;white-space:nowrap;min-height:40px}
+  .variant-row .variant-active{grid-column:5;align-self:end;min-height:40px}
+  .variant-row .remove-variant{grid-column:6;align-self:end;white-space:nowrap;min-height:40px}
   .media-item{grid-template-columns:64px minmax(140px,1fr) auto}
   .media-actions{justify-content:flex-end;white-space:nowrap}
 }
