@@ -61,3 +61,5 @@
 .variant-image-note{font-size:10px;color:var(--muted)}
 .variant-row .variant-image-field input[type=file]{max-width:100%;font-size:10px}
 @media(max-width:760px){.variant-thumb{width:52px;height:52px;flex-basis:52px}}
+
+@media(min-width:761px){.variant-row{grid-template-columns:minmax(150px,1.2fr) minmax(110px,.8fr) minmax(75px,.55fr) minmax(105px,.7fr) minmax(165px,1.15fr) auto auto}}
