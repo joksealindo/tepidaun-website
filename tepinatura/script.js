@@ -93,7 +93,9 @@ const cart = [];
 const productSelect = $('#order-product');
 const formatPrice = value => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(Number(value || 0));
 
-function escapeAttribute(value=''){return String(value).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));}\n\nfunction renderProducts(list = products) {
+function escapeAttribute(value=''){return String(value).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));}
+
+function renderProducts(list = products) {
   $$('.product-rail').forEach(rail => {
     const category = rail.dataset.rail;
     const items = list.filter(p => p.category === category);
@@ -161,6 +163,11 @@ async function loadProducts() {
     image: row.image_path ? catalogClient.storage.from('product-images').getPublicUrl(row.image_path).data.publicUrl : ''
   })));
   renderProducts();
+  const requestedProduct=new URLSearchParams(location.search).get('product');
+  if(requestedProduct&&products.some(p=>p.id===requestedProduct)){
+    productSelect.value=requestedProduct;
+    if(location.hash==='#pemesanan') $('#pemesanan').scrollIntoView({behavior:'smooth'});
+  }
 }
 function selectProduct(id) {
   productSelect.value = id;
