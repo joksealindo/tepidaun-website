@@ -4,6 +4,10 @@ const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
 let product=null,variants=[],selected=null;
+const categoryNames=['Hasil Alam','Kebutuhan Tanam','Tanaman','Produk Pilihan'];
+const categorySlug=name=>({'Hasil Alam':'hasil-alam','Kebutuhan Tanam':'kebutuhan-tanam','Tanaman':'tanaman','Produk Pilihan':'produk-pilihan'})[name]||'';
+const detailParams=new URLSearchParams(location.search);
+let sourceCategory=detailParams.get('category')||'';
 function showError(message){$('#detail-loading').textContent=message}
 function selectVariant(v){
  selected=v;
@@ -59,7 +63,14 @@ async function load(){
  if(!id){showError('Produk tidak ditemukan.');return}
  const {data:p,error}=await db.from('products').select('*,product_categories(name)').eq('id',id).eq('is_published',true).single();
  if(error||!p){showError('Produk tidak ditemukan atau belum tersedia.');return}
- product=p;$('#detail-category').textContent=p.product_categories?.name||'Produk';$('#detail-name').textContent=p.name;$('#detail-description').textContent=p.short_description||p.description||'';
+ product=p;
+ const actualCategory=p.product_categories?.name||'Produk';
+ if(!sourceCategory||!categoryNames.includes(sourceCategory)) sourceCategory=actualCategory;
+ $('#detail-category').textContent=sourceCategory;
+ const backLink=$('#detail-back-link');
+ backLink.href=sourceCategory==='Produk'?'./':'./?category='+encodeURIComponent(sourceCategory)+'#'+categorySlug(sourceCategory);
+ backLink.setAttribute('aria-label','Kembali ke kategori '+sourceCategory);
+$('#detail-name').textContent=p.name;$('#detail-description').textContent=p.short_description||p.description||'';
  $('#detail-long-description').textContent=p.description||p.short_description||'Informasi produk belum tersedia.';$('#detail-description-section').hidden=false;document.title=p.name+' — Tepinatura';
  const [m,v]=await Promise.all([db.from('product_media').select('*').eq('product_id',id).order('sort_order'),db.from('product_variants').select('*').eq('product_id',id).eq('is_active',true).order('sort_order')]);
  if(m.error){showError('Galeri produk belum dapat dimuat.');return}
@@ -78,4 +89,15 @@ $('#detail-buy').addEventListener('click',()=>{
  if(selected)url.searchParams.set('variant',selected.id);
  location.href=url.toString();
 });
-$('#year').textContent=new Date().getFullYear();load();
+$('#year').textContent=new Date().getFullYear();
+const menuToggle=$('#detail-menu-toggle'),menuPanel=$('#detail-menu-panel');
+menuToggle.addEventListener('click',()=>{
+ const open=menuPanel.classList.toggle('open');
+ menuToggle.setAttribute('aria-expanded',String(open));
+});
+document.addEventListener('click',event=>{
+ if(!menuPanel.contains(event.target)&&!menuToggle.contains(event.target)){
+  menuPanel.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');
+ }
+});
+load();
