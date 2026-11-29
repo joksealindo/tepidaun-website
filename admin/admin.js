@@ -136,10 +136,25 @@ function openProductDialog(){resetForm();$("#product-dialog").showModal()}
 $("#add-product").addEventListener("click",openProductDialog);
 $("#close-dialog").addEventListener("click",()=>$("#product-dialog").close());
 $("#cancel-dialog").addEventListener("click",()=>$("#product-dialog").close());
-function editProduct(id){
+async function editProduct(id){
  const p=state.products.find(x=>x.id===id);if(!p)return;resetForm();
- $("#dialog-title").textContent="Edit produk";$("#product-id").value=p.id;$("#product-name").value=p.name;$("#product-category").value=p.category_id;$("#product-sku").value=p.sku||"";$("#product-price").value=p.price;$("#product-compare").value=p.compare_at_price??"";$("#product-stock").value=p.stock;$("#product-order").value=p.sort_order??"";$("#product-weight").value=p.weight_grams||"";$("#product-description").value=p.description||"";$("#product-published").checked=p.is_published;state.imagePath=p.image_path;
- if(p.image_path){const url=client.storage.from("product-images").getPublicUrl(p.image_path).data.publicUrl;$("#image-preview").innerHTML='<img src="'+url+'" alt="Foto produk saat ini">';$("#image-preview").hidden=false}
+ $("#dialog-title").textContent="Edit produk";$("#product-id").value=p.id;$("#product-name").value=p.name;$("#product-seo-title").value=p.seo_title||"";
+ $("#product-category").value=p.category_id;$("#product-sku").value=p.sku||"";$("#product-price").value=p.price;
+ $("#product-stock").value=p.stock;$("#product-order").value=p.sort_order??"";$("#product-weight").value=p.weight_grams||"";
+ $("#product-description").value=p.description||"";$("#product-published").checked=p.is_published;state.imagePath=p.image_path;
+ const [mediaResult,variantResult]=await Promise.all([
+  client.from("product_media").select("*").eq("product_id",id).order("sort_order"),
+  client.from("product_variants").select("*").eq("product_id",id).order("sort_order")
+ ]);
+ if(mediaResult.error)throw mediaResult.error;
+ state.media=mediaResult.data||[];
+ if(!state.media.length&&p.image_path)state.media=[{id:null,media_type:"image",media_path:p.image_path,sort_order:0,legacy:true}];
+ state.initialMediaPaths=state.media.map(m=>m.media_path).filter(Boolean);
+ if(variantResult.error)throw variantResult.error;
+ state.variants=(variantResult.data||[]).map(v=>({...v,imageFile:null}));
+ state.initialVariantImagePaths=state.variants.map(v=>v.image_path).filter(Boolean);
+ $("#variant-option-name").value=state.variants[0]?.option_name||"";
+ renderMediaList();renderVariants();
  $("#product-dialog").showModal();
 }
 function mediaUrl(path){return client.storage.from("product-images").getPublicUrl(path).data.publicUrl}
