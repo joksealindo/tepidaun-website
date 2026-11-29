@@ -14,10 +14,26 @@ function selectVariant(v){
 function renderGallery(media){
  const images=media.filter(m=>m.media_type==='image'&&m.media_path).map(m=>db.storage.from('product-images').getPublicUrl(m.media_path).data.publicUrl);
  if(!images.length&&product.image_path)images.push(db.storage.from('product-images').getPublicUrl(product.image_path).data.publicUrl);
- if(!images.length){$('#detail-image').alt='Gambar belum tersedia';$('#detail-image').src='';return}
- $('#detail-image').src=images[0];
- $('#detail-thumbnails').innerHTML=images.map((url,i)=>'<button type="button" class="'+(i===0?'active':'')+'" data-image-index="'+i+'" aria-label="Lihat foto '+(i+1)+'"><img src="'+url+'" alt=""></button>').join('');
- $('#detail-thumbnails').addEventListener('click',e=>{const b=e.target.closest('[data-image-index]');if(!b)return;const i=Number(b.dataset.imageIndex);$('#detail-image').src=images[i];document.querySelectorAll('[data-image-index]').forEach(x=>x.classList.toggle('active',x===b))});
+ const gallery=$('.detail-main-image');
+ if(!images.length){gallery.innerHTML='<div class="detail-gallery-empty">Gambar belum tersedia</div>';return}
+ gallery.innerHTML='<div class="detail-image-track">'+images.map((url,i)=>'<div class="detail-image-slide"><img src="'+url+'" alt="'+(product.name||'Foto produk')+'"></div>').join('')+'</div><span class="detail-image-count" aria-live="polite">1 / '+images.length+'</span>';
+ const track=gallery.querySelector('.detail-image-track');
+ const count=gallery.querySelector('.detail-image-count');
+ let current=0,startX=0,startY=0,dragging=false;
+ const show=(index)=>{
+  current=Math.max(0,Math.min(images.length-1,index));
+  track.style.transform='translate3d(-'+(current*100)+'%,0,0)';
+  count.textContent=(current+1)+' / '+images.length;
+ };
+ gallery.addEventListener('touchstart',e=>{if(images.length<2)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;dragging=true;},{passive:true});
+ gallery.addEventListener('touchend',e=>{
+  if(!dragging||images.length<2)return;dragging=false;
+  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))show(current+(dx<0?1:-1));
+ },{passive:true});
+ gallery.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)});
+ gallery.tabIndex=0;
+ show(0);
 }
 async function load(){
  const id=new URLSearchParams(location.search).get('id');
