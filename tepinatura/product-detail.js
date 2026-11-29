@@ -31,6 +31,25 @@ function renderGallery(media){
   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))show(current+(dx<0?1:-1));
  },{passive:true});
+ // Desktop: klik-tahan lalu tarik dengan mouse untuk berpindah gambar.
+ let mouseDown=false,mouseStartX=0,mouseStartY=0,mouseMoved=false;
+ gallery.addEventListener('mousedown',e=>{
+  if(e.button!==0||images.length<2)return;
+  mouseDown=true;mouseMoved=false;mouseStartX=e.clientX;mouseStartY=e.clientY;
+  gallery.classList.add('is-dragging');
+ });
+ window.addEventListener('mousemove',e=>{
+  if(!mouseDown)return;
+  const dx=e.clientX-mouseStartX,dy=e.clientY-mouseStartY;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8)mouseMoved=true;
+ });
+ window.addEventListener('mouseup',e=>{
+  if(!mouseDown)return;
+  const dx=e.clientX-mouseStartX,dy=e.clientY-mouseStartY;
+  mouseDown=false;gallery.classList.remove('is-dragging');
+  if(mouseMoved&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))show(current+(dx<0?1:-1));
+ });
+ gallery.addEventListener('dragstart',e=>e.preventDefault());
  gallery.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)});
  gallery.tabIndex=0;
  show(0);
