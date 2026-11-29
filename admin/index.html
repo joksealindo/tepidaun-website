@@ -102,7 +102,8 @@
       <div class="dialog-heading"><div><p class="eyebrow">KATALOG TEPINATURA</p><h2 id="dialog-title">Tambah produk</h2></div><button type="button" id="close-dialog" class="close-button" aria-label="Tutup">×</button></div>
       <input id="product-id" type="hidden">
       <div class="form-grid">
-        <label class="full">Nama produk<input id="product-name" required maxlength="140" placeholder="Contoh: Kopi Arabika Temanggung"></label>
+        <label class="full">Judul produk<input id="product-name" required maxlength="140" placeholder="Contoh: Kopi Robusta Temanggung berasal dari Gunung Sumbing 150 gram"></label>
+        <label class="full">SEO Title <span class="optional">Opsional · khusus judul Google</span><input id="product-seo-title" maxlength="180" placeholder="Kosongkan untuk memakai judul produk"></label>
         <label>Kategori<select id="product-category" required><option value="">Memuat kategori…</option></select></label>
         <label>SKU <span class="optional">Opsional</span><input id="product-sku" maxlength="60" placeholder="TPN-001"></label>
         <label>Harga jual (Rp)<input id="product-price" type="number" min="0" step="1" required placeholder="Masukkan harga"></label>
@@ -111,8 +112,16 @@
         <label>Urutan tampil<input id="product-order" type="number" step="1" placeholder="0"></label>
         <label>Berat produk (gram)<input id="product-weight" type="number" min="1" step="1" required placeholder="Contoh: 1000"></label>
         <label class="full">Deskripsi produk<textarea id="product-description" rows="4" placeholder="Informasi lengkap produk"></textarea></label>
-        <label class="full">Foto produk <span class="optional">JPG, PNG, WebP · Maksimal 5 MB</span><input id="product-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
-        <div id="image-preview" class="image-preview full" hidden></div>
+        <div class="full media-editor">
+          <div class="editor-heading"><div><strong>Galeri produk</strong><span class="optional">Maksimal 5 media · foto atau video</span></div><span id="media-count" class="count-chip">0/5</span></div>
+          <input id="product-media-files" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
+          <div id="media-list" class="media-list"><p class="muted">Belum ada media. Anda bisa menambahkan hingga 5 foto/video.</p></div>
+        </div>
+        <div class="full variant-editor">
+          <div class="editor-heading"><div><strong>Variasi produk</strong><span class="optional">Satu jenis variasi per produk, nama bebas Anda tentukan</span></div><button type="button" id="add-variant" class="small-button">＋ Tambah pilihan</button></div>
+          <label>Nama variasi<input id="variant-option-name" maxlength="60" placeholder="Contoh: Warna, Berat, Ukuran"></label>
+          <div id="variant-list" class="variant-list"><p class="muted">Belum ada variasi. Produk tanpa variasi menggunakan harga dan stok utama.</p></div>
+        </div>
         <label class="publish-toggle full"><input id="product-published" type="checkbox"> Tampilkan produk di website</label>
       </div>
       <p id="form-message" class="message" role="status"></p>
@@ -120,6 +129,6 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261127-6"></script>
+  <script src="admin.js?v=20261129-7"></script>
 </body>
 </html>
