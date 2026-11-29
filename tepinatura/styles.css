@@ -91,3 +91,16 @@
   overflow:hidden;
   text-overflow:ellipsis;
 }
+
+
+/* Enforce single-line product titles on desktop and mobile */
+.product-card .product-info h3{
+  display:block!important;
+  width:100%;
+  max-width:100%;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+}
