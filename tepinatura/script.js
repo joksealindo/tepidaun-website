@@ -125,12 +125,19 @@ function renderProducts(list = products) {
 }
 
 async function loadProducts() {
-  const {data, error} = await catalogClient
-    .from('products')
-    .select('id,name,short_description,description,price,weight_grams,image_path,sort_order,product_categories!inner(name,is_active)')
-    .eq('is_published', true)
-    .eq('product_categories.is_active', true)
-    .order('sort_order', {ascending:true});
+  const [{data, error}, {data: variantRows, error: variantError}] = await Promise.all([
+    catalogClient
+      .from('products')
+      .select('id,name,short_description,description,price,weight_grams,image_path,sort_order,product_categories!inner(name,is_active)')
+      .eq('is_published', true)
+      .eq('product_categories.is_active', true)
+      .order('sort_order', {ascending:true}),
+    catalogClient
+      .from('product_variants')
+      .select('product_id,price,sort_order')
+      .eq('is_active', true)
+      .order('sort_order', {ascending:true})
+  ]);
   if (error) {
     console.error('Tepinatura catalog:', error.message);
     $$('.product-rail').forEach(rail => {
@@ -138,12 +145,18 @@ async function loadProducts() {
     });
     return;
   }
+  const firstVariantPrice = new Map();
+  if (!variantError) {
+    (variantRows || []).forEach(variant => {
+      if (!firstVariantPrice.has(variant.product_id)) firstVariantPrice.set(variant.product_id, Number(variant.price || 0));
+    });
+  }
   products.splice(0, products.length, ...(data || []).map(row => ({
     id: row.id,
     name: row.name,
     category: row.product_categories.name,
     description: row.short_description || row.description || '',
-    price: row.price,
+    price: firstVariantPrice.has(row.id) ? firstVariantPrice.get(row.id) : Number(row.price || 0),
     weightGrams: row.weight_grams || 0,
     image: row.image_path ? catalogClient.storage.from('product-images').getPublicUrl(row.image_path).data.publicUrl : ''
   })));
