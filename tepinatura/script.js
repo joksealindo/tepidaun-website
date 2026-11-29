@@ -273,8 +273,8 @@ function openVariantPicker(id) {
   variants.forEach(variant => {
     const option = document.createElement('option');
     option.value = variant.id;
-    option.textContent = variant.option_value + ' — ' + formatPrice(variant.price) + (Number(variant.stock) <= 0 ? ' (Stok habis)' : '');
-    option.disabled = Number(variant.stock) <= 0;
+    option.textContent = variant.option_value + ' — ' + formatPrice(variant.price) + (variant.stock != null && Number(variant.stock) <= 0 ? ' (Stok habis)' : '');
+    option.disabled = variant.stock != null && Number(variant.stock) <= 0;
     select.append(option);
   });
   $('#variant-picker-title').textContent = product.name;
@@ -284,6 +284,7 @@ function openVariantPicker(id) {
   select.focus();
 }
 $('#cart-variant-cancel').addEventListener('click', () => { $('#variant-picker').hidden = true; });
+$('#variant-picker-cancel-button').addEventListener('click', () => { $('#variant-picker').hidden = true; });
 $('#cart-variant-add').addEventListener('click', () => {
   const picker = $('#variant-picker');
   const id = picker.dataset.productId;
