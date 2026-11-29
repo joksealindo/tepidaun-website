@@ -98,6 +98,7 @@ function renderVariantOptions(preferred=''){
  const list=variantsByProduct.get(productSelect.value)||[];
  const previous=preferred||variantSelect.value;
  variantField.hidden=!list.length;
+ variantField.closest('.form-grid').classList.toggle('has-variants',!!list.length);
  variantSelect.required=!!list.length;
  variantSelect.disabled=!list.length;
  variantSelect.innerHTML='<option value="">Pilih variasi</option>';
