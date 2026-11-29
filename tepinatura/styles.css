@@ -124,3 +124,5 @@
 .site-footer p{font-family:Bariol,Arial,sans-serif!important;font-size:12px!important;margin:0!important;line-height:1.15}
 .site-footer small{font-size:11px;color:#777;line-height:1.2}
 @media(max-width:640px){.site-footer{min-height:60px!important;padding:7px 14px 6px!important;gap:3px!important}}
+
+.field-variant{grid-column:span 2}.field-variant[hidden]{display:none}@media(max-width:720px){.field-variant{grid-column:1/-1}}
