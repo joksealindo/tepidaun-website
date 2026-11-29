@@ -130,7 +130,7 @@ function resetForm(){
  state.imagePath=null;state.media=[];state.newMedia=[];state.variants=[];state.initialMediaPaths=[];state.initialVariantImagePaths=[];
  $("#media-list").innerHTML='<p class="muted">Belum ada media. Anda bisa menambahkan hingga 5 foto/video.</p>';
  $("#variant-list").innerHTML='<p class="muted">Belum ada variasi. Produk tanpa variasi menggunakan harga dan stok utama.</p>';
- $("#media-count").textContent="0/5";$("#dialog-title").textContent="Tambah produk";
+ $("#media-count").textContent="0/5";$("#dialog-title").textContent="Tambah produk";updateVariantMode();
 }
 function openProductDialog(){resetForm();$("#product-dialog").showModal()}
 $("#add-product").addEventListener("click",openProductDialog);
@@ -151,10 +151,10 @@ async function editProduct(id){
  if(!state.media.length&&p.image_path)state.media=[{id:null,media_type:"image",media_path:p.image_path,sort_order:0,legacy:true}];
  state.initialMediaPaths=state.media.map(m=>m.media_path).filter(Boolean);
  if(variantResult.error)throw variantResult.error;
- state.variants=(variantResult.data||[]).map(v=>({...v,imageFile:null}));
+ state.variants=(variantResult.data||[]).map(v=>({...v,imageFile:null,imagePreviewUrl:null}));
  state.initialVariantImagePaths=state.variants.map(v=>v.image_path).filter(Boolean);
  $("#variant-option-name").value=state.variants[0]?.option_name||"";
- renderMediaList();renderVariants();
+ updateVariantMode();renderMediaList();renderVariants();
  $("#product-dialog").showModal();
 }
 function mediaUrl(path){return client.storage.from("product-images").getPublicUrl(path).data.publicUrl}
@@ -196,21 +196,27 @@ $("#media-list").addEventListener("click",e=>{
   renderMediaList();
  }
 });
+function updateVariantMode(){
+ const active=state.variants.length>0;
+ ["sku","price","stock","weight"].forEach(key=>{const input=$("#product-"+key),wrap=$("#"+key+"-field");input.disabled=active;if(wrap)wrap.classList.toggle("field-disabled",active)});
+ $("#variant-option-name").disabled=!active;
+ $("#variant-option-name").parentElement.classList.toggle("field-disabled",!active);
+}
 function renderVariants(){
  const list=$("#variant-list");
- if(!state.variants.length){list.innerHTML='<p class="muted">Belum ada variasi. Produk tanpa variasi menggunakan harga dan stok utama.</p>';return}
+ if(!state.variants.length){list.innerHTML='<p class="muted">Belum ada variasi. Produk tanpa variasi menggunakan harga dan stok utama.</p>';updateVariantMode();return}
  list.innerHTML=state.variants.map((v,i)=>'<div class="variant-row" data-variant-row="'+i+'">'+
   '<label class="variant-value">Nama pilihan<input data-variant-field="option_value" value="'+escapeHtml(v.option_value||"")+'" placeholder="Misalnya: 150 gram"></label>'+
   '<label>Harga (Rp)<input data-variant-field="price" type="number" min="0" step="1" value="'+Number(v.price||0)+'"></label>'+
   '<label>Stok<input data-variant-field="stock" type="number" min="0" step="1" value="'+Number(v.stock||0)+'"></label>'+
-  '<label class="variant-image-field">Gambar pilihan<input data-variant-image type="file" accept="image/jpeg,image/png,image/webp"><span class="variant-image-note">'+(v.imageFile?"Gambar baru dipilih":v.image_path?"Gambar sudah tersimpan":"Opsional")+'</span></label>'+
+  '<label class="variant-image-field">Gambar pilihan<div class="variant-image-control">'+(v.imagePreviewUrl||v.image_path?'<img class="variant-thumb" src="'+(v.imagePreviewUrl||mediaUrl(v.image_path))+'" alt="Thumbnail variasi">':'<div class="variant-thumb variant-thumb-empty">＋</div>')+'<div><input data-variant-image type="file" accept="image/jpeg,image/png,image/webp"><span class="variant-image-note">'+(v.imageFile?"Gambar baru dipilih":v.image_path?"Gambar tersimpan":"Opsional")+'</span></div></div></label>'+
   '<label class="variant-active"><input data-variant-field="is_active" type="checkbox" '+(v.is_active!==false?"checked":"")+'> Aktif</label>'+
   '<button type="button" class="small-button remove-variant" data-variant-remove="'+i+'">Hapus</button></div>').join("");
 }
 $("#add-variant").addEventListener("click",()=>{
  if(state.variants.length>=30){$("#form-message").textContent="Maksimal 30 pilihan variasi.";return}
  state.variants.push({option_value:"",price:Number($("#product-price").value||0),stock:Number($("#product-stock").value||0),image_path:null,imageFile:null,is_active:true,sort_order:state.variants.length});
- renderVariants();
+ renderVariants();updateVariantMode();
 });
 $("#variant-list").addEventListener("input",e=>{
  const row=e.target.closest("[data-variant-row]");if(!row)return;
@@ -222,11 +228,11 @@ $("#variant-list").addEventListener("change",e=>{
  const v=state.variants[Number(row.dataset.variantRow)],file=e.target.files[0];if(!file)return;
  if(file.size>5*1024*1024){$("#form-message").textContent="Gambar variasi maksimal 5 MB.";e.target.value="";return}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){$("#form-message").textContent="Gambar variasi harus JPG, PNG, atau WebP.";e.target.value="";return}
- v.imageFile=file;row.querySelector(".variant-image-note").textContent="Gambar baru dipilih: "+file.name;
+ if(v.imagePreviewUrl)URL.revokeObjectURL(v.imagePreviewUrl);v.imageFile=file;v.imagePreviewUrl=URL.createObjectURL(file);renderVariants();
 });
 $("#variant-list").addEventListener("click",e=>{
  const b=e.target.closest("[data-variant-remove]");if(!b)return;
- state.variants.splice(Number(b.dataset.variantRemove),1);renderVariants();
+ const removed=state.variants.splice(Number(b.dataset.variantRemove),1)[0];if(removed?.imagePreviewUrl)URL.revokeObjectURL(removed.imagePreviewUrl);renderVariants();updateVariantMode();
 });
 
 async function deleteProduct(id){
@@ -246,7 +252,7 @@ $("#product-form").addEventListener("submit",async e=>{
  try{
   const name=$("#product-name").value.trim(),category_id=$("#product-category").value,id=$("#product-id").value||null;
   const weightGrams=Number($("#product-weight").value);
-  if(!Number.isInteger(weightGrams)||weightGrams<1)throw new Error("Masukkan berat produk dalam gram (minimal 1 gram).");
+  if(!state.variants.length&&(!Number.isInteger(weightGrams)||weightGrams<1))throw new Error("Masukkan berat produk dalam gram (minimal 1 gram).");
   if(!category_id)throw new Error("Pilih kategori produk terlebih dahulu.");
   const optionName=$("#variant-option-name").value.trim();
   if(state.variants.length&&!optionName)throw new Error("Isi nama variasi, misalnya Warna atau Berat.");
@@ -269,7 +275,8 @@ $("#product-form").addEventListener("submit",async e=>{
    variantsToSave.push({option_name:optionName,option_value:String(v.option_value).trim(),price:Number(v.price||0),stock:Number(v.stock||0),image_path,is_active:v.is_active!==false,sort_order:i});
   }
   const firstImage=uploadedMedia.find(m=>m.media_type==="image");
-  const record={category_id,name,seo_title:$("#product-seo-title").value.trim()||null,slug:slugify(name)+(id?"-"+id.slice(0,6):""),sku:$("#product-sku").value.trim()||null,description:$("#product-description").value.trim()||null,price:Number($("#product-price").value),stock:Number($("#product-stock").value),weight_grams:weightGrams,image_path:firstImage?.media_path||null,is_published:$("#product-published").checked,sort_order:Number($("#product-order").value||0)};
+  const hasVariants=variantsToSave.length>0;
+  const record={category_id,name,seo_title:$("#product-seo-title").value.trim()||null,slug:slugify(name)+(id?"-"+id.slice(0,6):""),sku:hasVariants?null:($("#product-sku").value.trim()||null),description:$("#product-description").value.trim()||null,price:hasVariants?0:Number($("#product-price").value),stock:hasVariants?0:Number($("#product-stock").value),weight_grams:hasVariants?0:weightGrams,image_path:firstImage?.media_path||null,is_published:$("#product-published").checked,sort_order:Number($("#product-order").value||0)};
   let productId=id;
   if(id){
    const result=await client.from("products").update(record).eq("id",id).select("id").single();
