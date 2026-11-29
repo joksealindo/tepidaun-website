@@ -300,9 +300,20 @@ function renderCart() {
   cart.forEach(item => {
     const line = document.createElement('div');
     line.className = 'cart-line';
-    const name = document.createElement('span'); name.textContent = item.name + ' × ' + item.quantity;
+    const name = document.createElement('span'); name.className = 'cart-item-name'; name.textContent = item.name;
+    const quantity = document.createElement('input');
+    quantity.className = 'cart-quantity';
+    quantity.type = 'number'; quantity.min = '1'; quantity.step = '1'; quantity.inputMode = 'numeric';
+    quantity.setAttribute('aria-label', 'Jumlah ' + item.name);
+    quantity.value = String(item.quantity);
+    quantity.addEventListener('change', () => {
+      const next = Math.max(1, Math.floor(Number(quantity.value) || 1));
+      item.quantity = next;
+      quantity.value = String(next);
+      $('#cart-count').textContent = cart.reduce((sum, cartItem) => sum + cartItem.quantity, 0);
+    });
     const remove = document.createElement('button'); remove.textContent = 'Hapus'; remove.addEventListener('click', () => { cart.splice(cart.indexOf(item),1); renderCart(); });
-    line.append(name, remove); wrap.append(line);
+    line.append(name, quantity, remove); wrap.append(line);
   });
   $('#cart-checkout').disabled = cart.length === 0;
 }
