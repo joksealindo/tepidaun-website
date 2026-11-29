@@ -208,3 +208,10 @@
 .variant-picker-actions{display:flex;gap:10px;margin-top:20px}
 .variant-picker-actions button{flex:1;min-height:42px;cursor:pointer}
 .variant-picker-actions .secondary-button{border:1px solid #d5d4ca;border-radius:7px;background:transparent;color:#1c1b17}
+
+
+/* Kolom jumlah yang bisa diedit di keranjang */
+.cart-line{align-items:center;gap:10px}
+.cart-item-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.cart-quantity{width:54px;height:32px;flex:0 0 54px;box-sizing:border-box;text-align:center;border:1px solid #d5d4ca;border-radius:5px;background:#fff;color:#1c1b17;font:inherit;padding:3px}
+.cart-line button{flex:0 0 auto}
