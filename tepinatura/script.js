@@ -98,37 +98,78 @@ function escapeAttribute(value=''){
   return String(value).replace(/[&<>"']/g, character => entities[character]);
 }
 
+let expandedCategory = new URLSearchParams(location.search).get('category') || '';
+function categorySlug(name) {
+  return ({'Hasil Alam':'hasil-alam','Kebutuhan Tanam':'kebutuhan-tanam','Tanaman':'tanaman','Produk Pilihan':'produk-pilihan'})[name] || '';
+}
 function renderProducts(list = products) {
-  $$('.product-rail').forEach(rail => {
-    const category = rail.dataset.rail;
+  $$('.category').forEach(section => {
+    const category = section.dataset.category;
+    const rail = section.querySelector('.product-rail');
+    const heading = section.querySelector('.category-heading');
     const items = list.filter(p => p.category === category);
+    const expanded = Boolean(expandedCategory) && expandedCategory === category;
+    section.hidden = Boolean(expandedCategory) && !expanded;
+    section.classList.toggle('category-expanded', expanded);
+    if (expanded) {
+      heading.innerHTML = '<div class="expanded-heading"><button type="button" class="category-back">← Semua kategori</button><h2></h2></div>';
+      heading.querySelector('h2').textContent = category;
+      heading.querySelector('.category-back').addEventListener('click', () => {
+        expandedCategory = '';
+        history.replaceState(null, '', location.pathname);
+        renderProducts(list);
+        document.querySelectorAll('.category').forEach(el => el.hidden = false);
+      });
+    } else {
+      const title = heading.querySelector('h2');
+      if (title) title.textContent = category;
+      let explore = heading.querySelector('a');
+      if (!explore) {
+        explore = document.createElement('a');
+        explore.innerHTML = 'Jelajahi <span>›</span>';
+        heading.append(explore);
+      }
+      explore.href = '#' + categorySlug(category);
+      explore.onclick = event => {
+        event.preventDefault();
+        expandedCategory = category;
+        history.replaceState(null, '', '?category=' + encodeURIComponent(category));
+        renderProducts(list);
+        section.hidden = false;
+        section.scrollIntoView({behavior:'smooth',block:'start'});
+      };
+    }
     rail.innerHTML = '';
     if (!items.length) {
       rail.innerHTML = '<div class="empty-state"><span class="empty-symbol">✳</span><p>Produk pada kategori ini akan ditampilkan di sini.</p></div>';
       return;
     }
-    items.forEach(product => {
+    const visibleItems = expanded ? items : items.slice(0, 10);
+    visibleItems.forEach(product => {
       const card = document.createElement('article');
       card.className = 'product-card';
-      card.innerHTML = '<a class="product-detail-link" href="product.html?id='+encodeURIComponent(product.id)+'" aria-label="Lihat detail '+escapeAttribute(product.name)+'"><div class="product-photo"><img alt=""></div></a><div class="product-info"><h3><a class="product-title-link" href="product.html?id='+encodeURIComponent(product.id)+'"></a></h3><strong class="product-price"></strong><div class="product-actions"><button class="buy-now">Beli</button><button class="add-cart" aria-label="Tambah ke keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle><path d="M2 3h2l2.4 11.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5"></path></svg></button></div></div>';
+      const href = 'product.html?id=' + encodeURIComponent(product.id) + '&category=' + encodeURIComponent(category);
+      card.innerHTML = '<a class="product-detail-link" href="' + href + '" aria-label="Lihat detail produk"><div class="product-photo"><img alt=""></div></a><div class="product-info"><h3><a class="product-title-link" href="' + href + '"></a></h3><strong class="product-price"></strong><div class="product-actions"><button class="buy-now">Beli</button><button class="add-cart" aria-label="Tambah ke keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle><path d="M2 3h2l2.4 11.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5"></path></svg></button></div></div>';
       const img = card.querySelector('img');
       if (product.image) img.src = product.image;
       img.alt = product.name;
       card.querySelector('.product-title-link').textContent = product.name;
-      const formattedPrice = formatPrice(product.price).replace(/^Rp\s*/, '');
+      const formattedPrice = formatPrice(product.price).replace(/^Rp\\s*/, '');
       card.querySelector('.product-price').innerHTML = '<span class="price-currency">Rp</span><span class="price-amount">' + formattedPrice + '</span>';
       card.querySelector('.buy-now').addEventListener('click', () => selectProduct(product.id));
       card.querySelector('.add-cart').addEventListener('click', () => addToCart(product.id));
       rail.append(card);
     });
+    if (expanded && items.length > 10) {
+      rail.insertAdjacentHTML('beforeend', '<p class="catalog-end-note">Menampilkan ' + items.length + ' produk dalam kategori ini.</p>');
+    }
   });
   productSelect.innerHTML = '<option value="">Pilih produk</option>';
-  list.forEach(p => {
+  products.forEach(p => {
     const option = document.createElement('option');
     option.value = p.id; option.textContent = p.name; productSelect.append(option);
   });
 }
-
 async function loadProducts() {
   const [{data, error}, {data: variantRows, error: variantError}] = await Promise.all([
     catalogClient
@@ -166,6 +207,12 @@ async function loadProducts() {
     image: row.image_path ? catalogClient.storage.from('product-images').getPublicUrl(row.image_path).data.publicUrl : ''
   })));
   renderProducts();
+  if (expandedCategory) {
+    const target = document.querySelector('.category[data-category="' + expandedCategory + '"]');
+    if (target) { target.hidden = false; target.scrollIntoView({block:'start'}); }
+    else expandedCategory = '';
+    renderProducts();
+  }
   const requestedProduct=new URLSearchParams(location.search).get('product');
   if(requestedProduct&&products.some(p=>p.id===requestedProduct)){
     productSelect.value=requestedProduct;
