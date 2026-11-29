@@ -75,6 +75,7 @@
           <label>Nama penerima<input name="name" required placeholder="Nama lengkap"></label>
           <label>Nomor WhatsApp<input name="phone" required inputmode="tel" placeholder="08xxxxxxxxxx"></label>
           <label class="field-product">Produk yang dipesan<select name="product" id="order-product" required><option value="">Pilih produk</option></select></label>
+          <label class="field-variant" id="order-variant-field" hidden>Variasi<select name="variant" id="order-variant" disabled><option value="">Pilih variasi</option></select></label>
           <label class="field-quantity">Jumlah<input name="quantity" type="number" min="1" value="1" required></label>
           <label class="field-province">Provinsi<select name="province" id="province" required><option value="">Pilih provinsi</option></select></label>
           <label class="field-city">Kabupaten / Kota<select name="city" id="city" required disabled><option value="">Pilih kabupaten/kota</option></select></label>
@@ -111,6 +112,6 @@
   </aside>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=20261129-23"></script>
+  <script src="script.js?v=20261129-24"></script>
 </body>
 </html>
