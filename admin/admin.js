@@ -144,7 +144,7 @@ function editProduct(id){
 }
 function mediaUrl(path){return client.storage.from("product-images").getPublicUrl(path).data.publicUrl}
 function renderMediaList(){
- const all=[...state.media,...state.newMedia];
+ const all=state.media;
  $("#media-count").textContent=all.length+"/5";
  if(!all.length){$("#media-list").innerHTML='<p class="muted">Belum ada media. Anda bisa menambahkan hingga 5 foto/video.</p>';return}
  $("#media-list").innerHTML=all.map((m,i)=>{
@@ -162,22 +162,22 @@ $("#product-media-files").addEventListener("change",e=>{
   const isImage=["image/jpeg","image/png","image/webp"].includes(file.type);
   const isVideo=["video/mp4","video/webm"].includes(file.type);
   if(!isImage&&!isVideo){$("#form-message").textContent="Format media harus JPG, PNG, WebP, MP4, atau WebM.";continue}
-  state.newMedia.push({file,media_type:isVideo?"video":"image",previewUrl:URL.createObjectURL(file),media_path:null});
+  state.media.push({file,media_type:isVideo?"video":"image",previewUrl:URL.createObjectURL(file),media_path:null});
  }
  e.target.value="";renderMediaList();
 });
 $("#media-list").addEventListener("click",e=>{
  const up=e.target.closest("[data-media-up]"),down=e.target.closest("[data-media-down]"),remove=e.target.closest("[data-media-remove]");
- const all=[...state.media,...state.newMedia];
+ const all=state.media;
  if(up||down){
   const i=Number((up||down).dataset[up?"mediaUp":"mediaDown"]),j=i+(up?-1:1);
   if(j<0||j>=all.length)return;
   [all[i],all[j]]=[all[j],all[i]];
-  state.media=all.filter(m=>!m.file);state.newMedia=all.filter(m=>m.file);renderMediaList();
+  state.media=all;renderMediaList();
  }else if(remove){
   const i=Number(remove.dataset.mediaRemove),m=all[i];
   if(m?.previewUrl)URL.revokeObjectURL(m.previewUrl);
-  if(m?.file)state.newMedia=state.newMedia.filter(x=>x!==m);else state.media=state.media.filter(x=>x!==m);
+  state.media=state.media.filter(x=>x!==m);
   renderMediaList();
  }
 });
@@ -216,9 +216,14 @@ $("#variant-list").addEventListener("click",e=>{
 
 async function deleteProduct(id){
  const p=state.products.find(x=>x.id===id);if(!p||!confirm('Hapus produk "'+p.name+'"? Tindakan ini tidak dapat dibatalkan.'))return;
+ const [media,variants]=await Promise.all([
+  client.from("product_media").select("media_path").eq("product_id",id),
+  client.from("product_variants").select("image_path").eq("product_id",id)
+ ]);
  const {error}=await client.from("products").delete().eq("id",id);
- if(error){notify("Produk belum dapat dihapus.");return}
- if(p.image_path)await client.storage.from("product-images").remove([p.image_path]);
+ if(error){notify("Produk belum dapat dihapus: "+error.message);return}
+ const paths=[p.image_path,...(media.data||[]).map(x=>x.media_path),...(variants.data||[]).map(x=>x.image_path)].filter(Boolean);
+ if(paths.length)await client.storage.from("product-images").remove([...new Set(paths)]);
  notify("Produk berhasil dihapus.");await loadCatalog();
 }
 $("#product-form").addEventListener("submit",async e=>{
@@ -232,11 +237,11 @@ $("#product-form").addEventListener("submit",async e=>{
   if(state.variants.length&&!optionName)throw new Error("Isi nama variasi, misalnya Warna atau Berat.");
   if(state.variants.some(v=>!String(v.option_value||"").trim()))throw new Error("Lengkapi nama setiap pilihan variasi.");
   let uploadedMedia=[...state.media];
-  for(const m of state.newMedia){
+  for(const m of uploadedMedia.filter(item=>item.file)){
    const file=m.file,ext=file.name.split(".").pop().toLowerCase(),path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+slugify(name)+"."+ext;
    const {error:uploadError}=await client.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
    if(uploadError)throw uploadError;
-   uploadedMedia.push({...m,media_path:path,file:null});
+   m.media_path=path;m.file=null;
   }
   let variantsToSave=[];
   for(let i=0;i<state.variants.length;i++){
