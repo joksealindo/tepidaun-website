@@ -209,13 +209,14 @@ function renderVariants(){
   '<label class="variant-value">Nama pilihan<input data-variant-field="option_value" value="'+escapeHtml(v.option_value||"")+'" placeholder="Misalnya: 150 gram"></label>'+
   '<label>Harga (Rp)<input data-variant-field="price" type="number" min="0" step="1" value="'+Number(v.price||0)+'"></label>'+
   '<label>Stok<input data-variant-field="stock" type="number" min="0" step="1" value="'+Number(v.stock||0)+'"></label>'+
+  '<label>Berat (gram)<input data-variant-field="weight_grams" type="number" min="1" step="1" value="'+(v.weight_grams??'')+'" placeholder="Gram" required></label>'+
   '<label class="variant-image-field">Gambar pilihan<div class="variant-image-control">'+(v.imagePreviewUrl||v.image_path?'<img class="variant-thumb" src="'+(v.imagePreviewUrl||mediaUrl(v.image_path))+'" alt="Thumbnail variasi">':'<div class="variant-thumb variant-thumb-empty">＋</div>')+'<div><input data-variant-image type="file" accept="image/jpeg,image/png,image/webp"><span class="variant-image-note">'+(v.imageFile?"Gambar baru dipilih":v.image_path?"Gambar tersimpan":"Opsional")+'</span></div></div></label>'+
   '<label class="variant-active"><input data-variant-field="is_active" type="checkbox" '+(v.is_active!==false?"checked":"")+'> Aktif</label>'+
   '<button type="button" class="small-button remove-variant" data-variant-remove="'+i+'">Hapus</button></div>').join("");
 }
 $("#add-variant").addEventListener("click",()=>{
  if(state.variants.length>=30){$("#form-message").textContent="Maksimal 30 pilihan variasi.";return}
- state.variants.push({option_value:"",price:Number($("#product-price").value||0),stock:Number($("#product-stock").value||0),image_path:null,imageFile:null,is_active:true,sort_order:state.variants.length});
+ state.variants.push({option_value:"",price:Number($("#product-price").value||0),stock:Number($("#product-stock").value||0),weight_grams:null,image_path:null,imageFile:null,is_active:true,sort_order:state.variants.length});
  renderVariants();updateVariantMode();
 });
 $("#variant-list").addEventListener("input",e=>{
@@ -257,6 +258,7 @@ $("#product-form").addEventListener("submit",async e=>{
   const optionName=$("#variant-option-name").value.trim();
   if(state.variants.length&&!optionName)throw new Error("Isi nama variasi, misalnya Warna atau Berat.");
   if(state.variants.some(v=>!String(v.option_value||"").trim()))throw new Error("Lengkapi nama setiap pilihan variasi.");
+  if(state.variants.some(v=>!Number.isInteger(Number(v.weight_grams))||Number(v.weight_grams)<1))throw new Error("Masukkan berat setiap variasi dalam gram (minimal 1 gram).");
   let uploadedMedia=[...state.media];
   for(const m of uploadedMedia.filter(item=>item.file)){
    const file=m.file,ext=file.name.split(".").pop().toLowerCase(),path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+slugify(name)+"."+ext;
@@ -272,7 +274,7 @@ $("#product-form").addEventListener("submit",async e=>{
     const {error:uploadError}=await client.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
     if(uploadError)throw uploadError;image_path=path;
    }
-   variantsToSave.push({option_name:optionName,option_value:String(v.option_value).trim(),price:Number(v.price||0),stock:Number(v.stock||0),image_path,is_active:v.is_active!==false,sort_order:i});
+   variantsToSave.push({option_name:optionName,option_value:String(v.option_value).trim(),price:Number(v.price||0),stock:Number(v.stock||0),weight_grams:Number(v.weight_grams),image_path,is_active:v.is_active!==false,sort_order:i});
   }
   const firstImage=uploadedMedia.find(m=>m.media_type==="image");
   const hasVariants=variantsToSave.length>0;
