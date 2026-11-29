@@ -188,3 +188,6 @@
 
 /* Warna placeholder pada dropdown form pemesanan */
 #order-form select:invalid{color:#a1a1a0}
+
+/* Warna teks dropdown setelah pilihan dipilih */
+#order-form select:valid{color:#1c1b17}
