@@ -172,7 +172,7 @@ function renderMediaList(){
 $("#product-media-files").addEventListener("change",e=>{
  const files=Array.from(e.target.files||[]);
  for(const file of files){
-  if(state.media.length+state.newMedia.length>=5){$("#form-message").textContent="Maksimal 5 media per produk.";break}
+  if(state.media.length>=5){$("#form-message").textContent="Maksimal 5 media per produk.";break}
   if(file.size>50*1024*1024){$("#form-message").textContent="Ukuran setiap media maksimal 50 MB.";continue}
   const isImage=["image/jpeg","image/png","image/webp"].includes(file.type);
   const isVideo=["video/mp4","video/webm"].includes(file.type);
