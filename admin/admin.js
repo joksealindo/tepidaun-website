@@ -269,7 +269,7 @@ $("#product-form").addEventListener("submit",async e=>{
    variantsToSave.push({option_name:optionName,option_value:String(v.option_value).trim(),price:Number(v.price||0),stock:Number(v.stock||0),image_path,is_active:v.is_active!==false,sort_order:i});
   }
   const firstImage=uploadedMedia.find(m=>m.media_type==="image");
-  const record={category_id,name,seo_title:$("#product-seo-title").value.trim()||null,slug:slugify(name)+(id?"-"+id.slice(0,6):""),sku:$("#product-sku").value.trim()||null,description:$("#product-description").value.trim()||null,price:Number($("#product-price").value),compare_at_price:$("#product-compare").value?Number($("#product-compare").value):null,stock:Number($("#product-stock").value),weight_grams:weightGrams,image_path:firstImage?.media_path||null,is_published:$("#product-published").checked,sort_order:Number($("#product-order").value||0)};
+  const record={category_id,name,seo_title:$("#product-seo-title").value.trim()||null,slug:slugify(name)+(id?"-"+id.slice(0,6):""),sku:$("#product-sku").value.trim()||null,description:$("#product-description").value.trim()||null,price:Number($("#product-price").value),stock:Number($("#product-stock").value),weight_grams:weightGrams,image_path:firstImage?.media_path||null,is_published:$("#product-published").checked,sort_order:Number($("#product-order").value||0)};
   let productId=id;
   if(id){
    const result=await client.from("products").update(record).eq("id",id).select("id").single();
