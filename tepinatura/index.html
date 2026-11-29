@@ -110,8 +110,16 @@
     <div id="cart-items" class="cart-items"><p class="cart-empty">Keranjangmu masih kosong.</p></div>
     <button id="cart-checkout" class="primary-button" disabled>Lanjut ke pemesanan <span>›</span></button>
   </aside>
+  <div class="variant-picker-backdrop" id="variant-picker" hidden role="dialog" aria-modal="true" aria-labelledby="variant-picker-title">
+    <div class="variant-picker-panel">
+      <div class="variant-picker-heading"><h2 id="variant-picker-title">Pilih Variasi</h2><button type="button" id="cart-variant-cancel" aria-label="Tutup">×</button></div>
+      <label for="cart-variant-select">Variasi produk</label>
+      <select id="cart-variant-select"><option value="">Pilih variasi</option></select>
+      <div class="variant-picker-actions"><button type="button" class="secondary-button" id="cart-variant-cancel">Batal</button><button type="button" class="primary-button" id="cart-variant-add">Tambah ke Keranjang</button></div>
+    </div>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=20261129-27"></script>
+  <script src="script.js?v=20261130-1"></script>
 </body>
 </html>
