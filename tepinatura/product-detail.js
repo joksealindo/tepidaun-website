@@ -2,7 +2,8 @@ const $=s=>document.querySelector(s);
 const SUPABASE_URL='https://woiwusrwbrsrabswjxal.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
+const money=n=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(n||0));
+const renderPrice=n=>'<span class="price-currency">Rp</span><span class="price-amount">'+money(n)+'</span>';
 let product=null,variants=[],selected=null;
 const categoryNames=['Hasil Alam','Kebutuhan Tanam','Tanaman','Produk Pilihan'];
 const categorySlug=name=>({'Hasil Alam':'hasil-alam','Kebutuhan Tanam':'kebutuhan-tanam','Tanaman':'tanaman','Produk Pilihan':'produk-pilihan'})[name]||'';
@@ -12,7 +13,7 @@ function showError(message){$('#detail-loading').textContent=message}
 function selectVariant(v){
  selected=v;
  document.querySelectorAll('[data-variant-id]').forEach(b=>b.classList.toggle('active',b.dataset.variantId===v.id));
- $('#detail-price').textContent=money(v.price);
+ $('#detail-price').innerHTML=renderPrice(v.price);
  $('#detail-stock').textContent=v.stock>0?'Stok tersedia: '+v.stock:'Stok habis';
 }
 function renderGallery(media){
@@ -66,10 +67,6 @@ async function load(){
  product=p;
  const actualCategory=p.product_categories?.name||'Produk';
  if(!sourceCategory||!categoryNames.includes(sourceCategory)) sourceCategory=actualCategory;
- $('#detail-category').textContent=sourceCategory;
- const backLink=$('#detail-back-link');
- backLink.href=sourceCategory==='Produk'?'./':'./?category='+encodeURIComponent(sourceCategory)+'#'+categorySlug(sourceCategory);
- backLink.setAttribute('aria-label','Kembali ke kategori '+sourceCategory);
 $('#detail-name').textContent=p.name;$('#detail-description').textContent=p.short_description||p.description||'';
  $('#detail-long-description').textContent=p.description||p.short_description||'Informasi produk belum tersedia.';$('#detail-description-section').hidden=false;document.title=p.name+' — Tepinatura';
  const [m,v]=await Promise.all([db.from('product_media').select('*').eq('product_id',id).order('sort_order'),db.from('product_variants').select('*').eq('product_id',id).eq('is_active',true).order('sort_order')]);
@@ -80,7 +77,7 @@ $('#detail-name').textContent=p.name;$('#detail-description').textContent=p.shor
   $('#detail-variant-list').innerHTML=variants.map(x=>'<button type="button" data-variant-id="'+x.id+'">'+x.option_value+'</button>').join('');
   $('#detail-variant-list').addEventListener('click',e=>{const b=e.target.closest('[data-variant-id]');if(!b)return;const x=variants.find(y=>y.id===b.dataset.variantId);if(x)selectVariant(x)});
   selectVariant(variants[0]);
- }else{$('#detail-price').textContent=money(p.price);$('#detail-stock').textContent=p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}
+ }else{$('#detail-price').innerHTML=renderPrice(p.price);$('#detail-stock').textContent=p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}
  $('#detail-loading').hidden=true;$('#detail-content').hidden=false;
 }
 $('#detail-buy').addEventListener('click',()=>{
@@ -90,6 +87,10 @@ $('#detail-buy').addEventListener('click',()=>{
  location.href=url.toString();
 });
 $('#year').textContent=new Date().getFullYear();
+$('#detail-back-button').addEventListener('click',()=>{
+ if(document.referrer && new URL(document.referrer).origin===location.origin && history.length>1){history.back();}
+ else {location.href='./';}
+});
 const menuToggle=$('#detail-menu-toggle'),menuPanel=$('#detail-menu-panel');
 menuToggle.addEventListener('click',()=>{
  const open=menuPanel.classList.toggle('open');
