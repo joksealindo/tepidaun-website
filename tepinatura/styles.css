@@ -166,3 +166,16 @@
  #order-form .form-grid.has-variants>label.wide,
  #order-form .form-grid.has-variants>.wide{grid-column:1/-1;}
 }
+
+/* Mobile: products with variants use one field per row from product through address */
+@media(max-width:720px){
+ #order-form .form-grid.has-variants .field-product,
+ #order-form .form-grid.has-variants .field-variant,
+ #order-form .form-grid.has-variants .field-quantity,
+ #order-form .form-grid.has-variants .field-province,
+ #order-form .form-grid.has-variants .field-city,
+ #order-form .form-grid.has-variants .field-district,
+ #order-form .form-grid.has-variants>label.wide{
+   grid-column:1/-1;
+ }
+}
