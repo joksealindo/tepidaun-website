@@ -151,3 +151,18 @@
  .form-grid.has-variants>label.wide,
  .form-grid.has-variants>.wide{grid-column:1/-1;}
 }
+
+/* Desktop variant form: explicit two-column row order */
+@media(min-width:721px){
+ #order-form .form-grid.has-variants{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+ #order-form .form-grid.has-variants>label:nth-child(1){grid-column:1;}
+ #order-form .form-grid.has-variants>label:nth-child(2){grid-column:2;}
+ #order-form .form-grid.has-variants>label:nth-child(3){grid-column:1;}
+ #order-form .form-grid.has-variants>label:nth-child(4){grid-column:2;}
+ #order-form .form-grid.has-variants>label:nth-child(5){grid-column:1;}
+ #order-form .form-grid.has-variants>label:nth-child(6){grid-column:2;}
+ #order-form .form-grid.has-variants>label:nth-child(7){grid-column:1;}
+ #order-form .form-grid.has-variants>label:nth-child(8){grid-column:2;}
+ #order-form .form-grid.has-variants>label.wide,
+ #order-form .form-grid.has-variants>.wide{grid-column:1/-1;}
+}
