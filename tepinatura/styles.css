@@ -83,3 +83,11 @@
 .category{padding-bottom:0}
 .category + .category{padding-top:0}
 .product-rail{padding-bottom:28px}
+
+
+/* Product names on Tepinatura homepage stay on a single line */
+.product-info h3{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
