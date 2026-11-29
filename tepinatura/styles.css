@@ -136,3 +136,18 @@
  .form-grid.has-variants .field-quantity{grid-column:span 3;}
  .form-grid.has-variants .field-province,.form-grid.has-variants .field-city,.form-grid.has-variants .field-district,.form-grid.has-variants>label.wide,.form-grid.has-variants>.wide{grid-column:1/-1;}
 }
+
+/* Desktop: susunan form untuk produk yang memiliki variasi */
+@media(min-width:721px){
+ .form-grid.has-variants{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .form-grid.has-variants>label:nth-child(1),
+ .form-grid.has-variants>label:nth-child(2),
+ .form-grid.has-variants .field-product,
+ .form-grid.has-variants .field-variant,
+ .form-grid.has-variants .field-quantity,
+ .form-grid.has-variants .field-province,
+ .form-grid.has-variants .field-city,
+ .form-grid.has-variants .field-district{grid-column:span 1;}
+ .form-grid.has-variants>label.wide,
+ .form-grid.has-variants>.wide{grid-column:1/-1;}
+}
