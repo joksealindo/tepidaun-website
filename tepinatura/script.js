@@ -91,6 +91,19 @@ const catalogClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIS
 const products = [];
 const cart = [];
 const productSelect = $('#order-product');
+const variantSelect = $('#order-variant');
+const variantField = $('#order-variant-field');
+const variantsByProduct = new Map();
+function renderVariantOptions(preferred=''){
+ const list=variantsByProduct.get(productSelect.value)||[];
+ const previous=preferred||variantSelect.value;
+ variantField.hidden=!list.length;
+ variantSelect.required=!!list.length;
+ variantSelect.disabled=!list.length;
+ variantSelect.innerHTML='<option value="">Pilih variasi</option>';
+ list.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.option_value+' — '+formatPrice(v.price);variantSelect.append(o)});
+ variantSelect.value=list.some(v=>v.id===previous)?previous:'';
+}
 const formatPrice = value => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(Number(value || 0));
 
 function escapeAttribute(value=''){
@@ -164,23 +177,26 @@ function renderProducts(list = products) {
       rail.insertAdjacentHTML('beforeend', '<p class="catalog-end-note">Menampilkan ' + items.length + ' produk dalam kategori ini.</p>');
     }
   });
+  const oldProduct=productSelect.value;
   productSelect.innerHTML = '<option value="">Pilih produk</option>';
   products.forEach(p => {
     const option = document.createElement('option');
     option.value = p.id; option.textContent = p.name; productSelect.append(option);
   });
+  if(products.some(p=>p.id===oldProduct))productSelect.value=oldProduct;
+  renderVariantOptions();
 }
 async function loadProducts() {
   const [{data, error}, {data: variantRows, error: variantError}] = await Promise.all([
     catalogClient
       .from('products')
-      .select('id,name,short_description,description,price,weight_grams,image_path,sort_order,product_categories!inner(name,is_active)')
+      .select('id,name,description,price,weight_grams,image_path,sort_order,product_categories!inner(name,is_active)')
       .eq('is_published', true)
       .eq('product_categories.is_active', true)
       .order('sort_order', {ascending:true}),
     catalogClient
       .from('product_variants')
-      .select('product_id,price,sort_order')
+      .select('id,product_id,option_value,price,stock,sort_order')
       .eq('is_active', true)
       .order('sort_order', {ascending:true})
   ]);
@@ -191,9 +207,12 @@ async function loadProducts() {
     });
     return;
   }
+  variantsByProduct.clear();
   const firstVariantPrice = new Map();
   if (!variantError) {
     (variantRows || []).forEach(variant => {
+      if(!variantsByProduct.has(variant.product_id))variantsByProduct.set(variant.product_id,[]);
+      variantsByProduct.get(variant.product_id).push(variant);
       if (!firstVariantPrice.has(variant.product_id)) firstVariantPrice.set(variant.product_id, Number(variant.price || 0));
     });
   }
@@ -201,7 +220,7 @@ async function loadProducts() {
     id: row.id,
     name: row.name,
     category: row.product_categories.name,
-    description: row.short_description || row.description || '',
+    description: row.description || '',
     price: firstVariantPrice.has(row.id) ? firstVariantPrice.get(row.id) : Number(row.price || 0),
     weightGrams: row.weight_grams || 0,
     image: row.image_path ? catalogClient.storage.from('product-images').getPublicUrl(row.image_path).data.publicUrl : ''
@@ -216,11 +235,15 @@ async function loadProducts() {
   const requestedProduct=new URLSearchParams(location.search).get('product');
   if(requestedProduct&&products.some(p=>p.id===requestedProduct)){
     productSelect.value=requestedProduct;
+    renderVariantOptions(new URLSearchParams(location.search).get('variant')||'');
+    updateOrderSummary();
     if(location.hash==='#pemesanan') $('#pemesanan').scrollIntoView({behavior:'smooth'});
   }
 }
 function selectProduct(id) {
   productSelect.value = id;
+  renderVariantOptions();
+  invalidateShippingQuote();
   $('#pemesanan').scrollIntoView({behavior:'smooth'});
 }
 function addToCart(id) {
@@ -434,11 +457,14 @@ let quoteRequestId = 0;
 function selectedProductAndQuantity() {
   const product = products.find(p => p.id === productSelect.value);
   const quantity = Math.max(1, Number(quantityInput.value) || 1);
-  return { product, quantity };
+  const list=product?(variantsByProduct.get(product.id)||[]):[];
+  const variant=list.find(v=>v.id===variantSelect.value)||null;
+  const unitPrice=product&&(!list.length||variant)?Number(variant?variant.price:product.price):null;
+  return {product,quantity,variant,unitPrice,requiresVariant:list.length>0};
 }
 function updateOrderSummary() {
-  const {product, quantity} = selectedProductAndQuantity();
-  const productTotal = product ? Number(product.price) * quantity : null;
+  const {quantity,unitPrice} = selectedProductAndQuantity();
+  const productTotal = unitPrice===null?null:unitPrice*quantity;
   const shippingCost = currentShippingRate
     ? Number(currentShippingRate.discounted_cost ?? currentShippingRate.cost)
     : null;
@@ -492,7 +518,8 @@ async function getDestinationSubdistrict() {
 }
 async function fetchShippingQuote() {
   if (quoteInFlight) return;
-  const {product, quantity} = selectedProductAndQuantity();
+  const {product, quantity, variant, unitPrice, requiresVariant} = selectedProductAndQuantity();
+  if(requiresVariant&&!variant){resetShippingQuote('Pilih variasi produk terlebih dahulu.');return;}
   const requestId = ++quoteRequestId;
   if (!product) {
     resetShippingQuote();
@@ -559,7 +586,7 @@ async function fetchShippingQuote() {
           destination: destinationPoint,
           weight,
           quantity,
-          item: {name: product.name, value: Number(product.price)},
+          item: {name: product.name+(variant?' - '+variant.option_value:''), value: unitPrice},
           dimensions: {length:20, width:30, height:10}
         })
       });
@@ -631,7 +658,8 @@ function invalidateShippingQuote(message = 'Pilihan berubah. Klik Cek Ongkos Kir
   resetShippingQuote(message);
 }
 shippingCheckButton.addEventListener('click', fetchShippingQuote);
-productSelect.addEventListener('change', () => invalidateShippingQuote());
+productSelect.addEventListener('change', () => {renderVariantOptions();invalidateShippingQuote()});
+ variantSelect.addEventListener('change', () => invalidateShippingQuote());
 quantityInput.addEventListener('input', () => {
   updateOrderSummary();
   invalidateShippingQuote();
@@ -664,10 +692,11 @@ $('#order-form').addEventListener('submit', event => {
     $('#form-feedback').textContent = 'Tarif pengiriman belum tersedia. Lengkapi wilayah dan pin tujuan, lalu klik Cek Ongkos Kirim.';
     return;
   }
-  const {product, quantity} = selectedProductAndQuantity();
-  const productTotal = Number(product.price) * quantity;
+  const {product, quantity, variant, unitPrice, requiresVariant} = selectedProductAndQuantity();
+  if(requiresVariant&&!variant){$('#form-feedback').textContent='Pilih variasi produk terlebih dahulu.';return;}
+  const productTotal = unitPrice * quantity;
   const shippingCost = Number(currentShippingRate.discounted_cost ?? currentShippingRate.cost);
-  $('#form-feedback').textContent = 'Rincian sementara: ' + product.name + ' × ' + quantity +
+  $('#form-feedback').textContent = 'Rincian sementara: ' + product.name + (variant?' ('+variant.option_value+')':'') + ' × ' + quantity +
     ' · Produk ' + formatPrice(productTotal) + ' · Ongkir ' + (currentShippingRate.service_name || currentShippingRate.courier_name || 'pengiriman') + ' ' + formatPrice(shippingCost) +
     ' · Total ' + formatPrice(productTotal + shippingCost) +
     '. Tahap pengiriman pesanan melalui WhatsApp akan disambungkan berikutnya.';
