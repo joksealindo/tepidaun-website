@@ -29,3 +29,5 @@
 
 /* Pusatkan karakter back secara visual, terpisah dari lingkaran tombol */
 .shop-header .detail-back-button .detail-back-mark{display:block;line-height:1;transform:translateY(-4px);}
+
+@media(max-width:720px){.shop-header .detail-back-button .detail-back-mark{transform:translate(-2px,-4px)}}
