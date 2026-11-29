@@ -93,7 +93,7 @@ const cart = [];
 const productSelect = $('#order-product');
 const formatPrice = value => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(Number(value || 0));
 
-function renderProducts(list = products) {
+function escapeAttribute(value=''){return String(value).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));}\n\nfunction renderProducts(list = products) {
   $$('.product-rail').forEach(rail => {
     const category = rail.dataset.rail;
     const items = list.filter(p => p.category === category);
@@ -105,11 +105,11 @@ function renderProducts(list = products) {
     items.forEach(product => {
       const card = document.createElement('article');
       card.className = 'product-card';
-      card.innerHTML = '<div class="product-photo"><img alt=""></div><div class="product-info"><h3></h3><strong class="product-price"></strong><div class="product-actions"><button class="buy-now">Beli</button><button class="add-cart" aria-label="Tambah ke keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle><path d="M2 3h2l2.4 11.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5"></path></svg></button></div></div>';
+      card.innerHTML = '<a class="product-detail-link" href="product.html?id='+encodeURIComponent(product.id)+'" aria-label="Lihat detail '+escapeAttribute(product.name)+'"><div class="product-photo"><img alt=""></div></a><div class="product-info"><h3><a class="product-title-link" href="product.html?id='+encodeURIComponent(product.id)+'"></a></h3><strong class="product-price"></strong><div class="product-actions"><button class="buy-now">Beli</button><button class="add-cart" aria-label="Tambah ke keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle><path d="M2 3h2l2.4 11.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5"></path></svg></button></div></div>';
       const img = card.querySelector('img');
       if (product.image) img.src = product.image;
       img.alt = product.name;
-      card.querySelector('h3').textContent = product.name;
+      card.querySelector('.product-title-link').textContent = product.name;
       const formattedPrice = formatPrice(product.price).replace(/^Rp\s*/, '');
       card.querySelector('.product-price').innerHTML = '<span class="price-currency">Rp</span><span class="price-amount">' + formattedPrice + '</span>';
       card.querySelector('.buy-now').addEventListener('click', () => selectProduct(product.id));
