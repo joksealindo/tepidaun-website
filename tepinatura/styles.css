@@ -104,3 +104,16 @@
   overflow-wrap:normal!important;
   word-break:normal!important;
 }
+
+
+/* Kategori katalog: pratinjau 10 produk, mode Jelajahi menampilkan seluruh produk vertikal */
+.category[hidden]{display:none!important}
+.category-expanded .product-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,173px));overflow:visible;scroll-snap-type:none;align-items:start}
+.category-expanded .product-card{width:100%;max-width:173px}
+.expanded-heading{display:flex;flex-direction:column;gap:10px}
+.category-back{border:0;background:none;padding:0;text-align:left;color:#68704f;font-size:12px;cursor:pointer}
+.catalog-end-note{grid-column:1/-1;font-size:11px;color:#77776d;margin:10px 0}
+.detail-menu-panel{right:max(18px,calc((100vw - 1326px)/2));top:50px}
+.detail-breadcrumb a{cursor:pointer;text-decoration:none}
+.detail-breadcrumb a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:720px){.category-expanded .product-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-expanded .product-card{max-width:none}.detail-menu-panel{right:10px;top:46px}}
