@@ -26,8 +26,8 @@ function renderGallery(media){
  const images=media.filter(m=>m.media_type==='image'&&m.media_path).map(m=>db.storage.from('product-images').getPublicUrl(m.media_path).data.publicUrl);
  if(!images.length&&product.image_path)images.push(db.storage.from('product-images').getPublicUrl(product.image_path).data.publicUrl);
  const gallery=$('.detail-main-image');
- if(!images.length){gallery.innerHTML='<div class="detail-gallery-empty">Gambar belum tersedia</div><div class="detail-variant-image" hidden><img alt=""></div>';variantImageLayer=gallery.querySelector('.detail-variant-image');return}
- gallery.innerHTML='<div class="detail-image-track">'+images.map((url,i)=>'<div class="detail-image-slide"><img src="'+url+'" alt="'+(product.name||'Foto produk')+'"></div>').join('')+'</div><span class="detail-image-count" aria-live="polite">1 / '+images.length+'</span><div class="detail-variant-image" hidden><img alt=""></div>';
+ if(!images.length){gallery.innerHTML='<div class="detail-gallery-empty">Gambar belum tersedia</div><div class="detail-variant-image" hidden><img alt=""><span class="detail-variant-hint">Klik lagi balik ke gambar awal</span></div>';variantImageLayer=gallery.querySelector('.detail-variant-image');return}
+ gallery.innerHTML='<div class="detail-image-track">'+images.map((url,i)=>'<div class="detail-image-slide"><img src="'+url+'" alt="'+(product.name||'Foto produk')+'"></div>').join('')+'</div><span class="detail-image-count" aria-live="polite">1 / '+images.length+'</span><div class="detail-variant-image" hidden><img alt=""><span class="detail-variant-hint">Klik lagi balik ke gambar awal</span></div>';
  variantImageLayer=gallery.querySelector('.detail-variant-image');
  const track=gallery.querySelector('.detail-image-track');
  const count=gallery.querySelector('.detail-image-count');
