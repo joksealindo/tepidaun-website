@@ -74,8 +74,8 @@ async function load(){
  product=p;
  const actualCategory=p.product_categories?.name||'Produk';
  if(!sourceCategory||!categoryNames.includes(sourceCategory)) sourceCategory=actualCategory;
-$('#detail-name').textContent=p.name;$('#detail-description').textContent=p.short_description||p.description||'';
- $('#detail-long-description').textContent=p.description||p.short_description||'Informasi produk belum tersedia.';$('#detail-description-section').hidden=false;document.title=p.name+' — Tepinatura';
+$('#detail-name').textContent=p.name;$('#detail-description').textContent=p.description||'';
+ $('#detail-long-description').textContent=p.description||'Informasi produk belum tersedia.';$('#detail-description-section').hidden=false;document.title=p.name+' — Tepinatura';
  const [m,v]=await Promise.all([db.from('product_media').select('*').eq('product_id',id).order('sort_order'),db.from('product_variants').select('*').eq('product_id',id).eq('is_active',true).order('sort_order')]);
  if(m.error){showError('Galeri produk belum dapat dimuat.');return}
  renderGallery(m.data||[]);
