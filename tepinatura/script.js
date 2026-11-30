@@ -268,28 +268,37 @@ function openVariantPicker(id) {
   const product = products.find(p => p.id === id);
   const variants = variantsByProduct.get(id) || [];
   if (!product || !variants.length) { addToCart(id); return; }
-  const select = $('#cart-variant-select');
-  select.innerHTML = '<option value="">Pilih variasi</option>';
-  variants.forEach(variant => {
-    const option = document.createElement('option');
-    option.value = variant.id;
-    option.textContent = variant.option_value + ' — ' + formatPrice(variant.price) + (variant.stock != null && Number(variant.stock) <= 0 ? ' (Stok habis)' : '');
-    option.disabled = variant.stock != null && Number(variant.stock) <= 0;
-    select.append(option);
-  });
+  const picker = $('#variant-picker');
+  const options = $('#cart-variant-options');
+  options.innerHTML = '';
+  picker.dataset.productId = id;
+  picker.dataset.selectedVariant = '';
   $('#variant-picker-title').textContent = product.name;
-  $('#variant-picker').dataset.productId = id;
-  $('#variant-picker').hidden = false;
-  select.value = '';
-  select.focus();
+  variants.forEach(variant => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'variant-choice';
+    button.textContent = variant.option_value;
+    button.disabled = variant.stock != null && Number(variant.stock) <= 0;
+    if (button.disabled) button.textContent += ' (Stok habis)';
+    button.addEventListener('click', () => {
+      options.querySelectorAll('.variant-choice').forEach(choice => choice.classList.remove('active'));
+      button.classList.add('active');
+      picker.dataset.selectedVariant = variant.id;
+      $('#cart-variant-add').disabled = false;
+    });
+    options.append(button);
+  });
+  $('#cart-variant-add').disabled = true;
+  picker.hidden = false;
 }
 $('#cart-variant-cancel').addEventListener('click', () => { $('#variant-picker').hidden = true; });
 $('#variant-picker-cancel-button').addEventListener('click', () => { $('#variant-picker').hidden = true; });
 $('#cart-variant-add').addEventListener('click', () => {
   const picker = $('#variant-picker');
   const id = picker.dataset.productId;
-  const variantId = $('#cart-variant-select').value;
-  if (!variantId) { $('#cart-variant-select').focus(); return; }
+  const variantId = picker.dataset.selectedVariant;
+  if (!variantId) return;
   addToCart(id, variantId);
 });
 function getCartItemPricing(item) {
