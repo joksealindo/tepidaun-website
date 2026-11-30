@@ -387,10 +387,7 @@ function renderCart() {
       variantControl.textContent = 'Tanpa variasi';
     }
 
-    const price = document.createElement('span');
-    price.className = 'cart-item-price';
-    price.textContent = formatPrice(pricing.unitPrice) + ' / item';
-    details.append(price);
+
 
     const quantity = document.createElement('div');
     quantity.className = 'cart-quantity-control';
@@ -416,7 +413,8 @@ function renderCart() {
     remove.setAttribute('aria-label', 'Hapus ' + item.name);
     remove.addEventListener('click', () => { cart.splice(cart.indexOf(item), 1); renderCart(); });
 
-    line.append(check, image, details, variantControl, quantity, subtotal, remove);
+    if (variantControl) details.append(variantControl);
+    line.append(check, image, details, quantity, subtotal, remove);
     wrap.append(line);
   });
 
