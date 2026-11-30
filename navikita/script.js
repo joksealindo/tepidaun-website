@@ -46,6 +46,61 @@
     }, 6500);
   }
 
+  // Floating mountain names, layered above dust and behind hero content.
+  const mountainLayer = document.getElementById("mountain-names");
+  if (mountainLayer) {
+    const mountainNames = [
+      "SUMBING", "SINDORO", "PRAU", "SLAMET", "MERBABU",
+      "MERAPI", "SEMERU", "RINJANI", "CIREMAI", "GEDE",
+      "PANGRANGO", "SALAK", "PAPANDAYAN", "ARJUNO", "LAWU",
+      "RAUNG", "WELIRANG", "ARGUPURO", "BROMO", "KERINCI"
+    ];
+    const reducedNames = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const randName = (min, max) => min + Math.random() * (max - min);
+    const createMountainName = () => {
+      const el = document.createElement("span");
+      el.className = "mountain-name";
+      return el;
+    };
+    const visibleNames = Array.from({ length: 6 }, createMountainName);
+    mountainLayer.replaceChildren(...visibleNames);
+    const placeMountainName = (el, initial = false) => {
+      const mobile = window.matchMedia("(max-width: 760px)").matches;
+      const name = mountainNames.splice(Math.floor(Math.random() * mountainNames.length), 1)[0];
+      el.textContent = name;
+      el.style.left = randName(mobile ? 5 : 7, mobile ? 88 : 88) + "%";
+      el.style.top = randName(mobile ? 17 : 12, mobile ? 88 : 86) + "%";
+      el.style.fontSize = randName(15, 40) + "px";
+      el.style.setProperty("--name-opacity", randName(0.30, 0.60).toFixed(2));
+      if (mountainNames.length === 0) mountainNames.push(
+        "SUMBING", "SINDORO", "PRAU", "SLAMET", "MERBABU",
+        "MERAPI", "SEMERU", "RINJANI", "CIREMAI", "GEDE",
+        "PANGRANGO", "SALAK", "PAPANDAYAN", "ARJUNO", "LAWU",
+        "RAUNG", "WELIRANG", "ARGUPURO", "BROMO", "KERINCI"
+      );
+      if (initial) el.classList.add("is-visible");
+      else {
+        el.classList.remove("is-visible");
+        window.setTimeout(() => el.classList.add("is-visible"), 80);
+      }
+    };
+    visibleNames.forEach((el, i) => {
+      placeMountainName(el, true);
+      if (!reducedNames) {
+        const cycle = () => {
+          window.setTimeout(() => {
+            el.classList.remove("is-visible");
+            window.setTimeout(() => {
+              placeMountainName(el);
+              cycle();
+            }, 1500);
+          }, randName(3500, 6500) + i * 180);
+        };
+        cycle();
+      }
+    });
+  }
+
   // Subtle floating dust particles, kept behind hero content.
   const dustCanvas = document.getElementById("dust-canvas");
   if (dustCanvas) {
