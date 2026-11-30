@@ -412,3 +412,20 @@ body.cart-open{overflow:hidden}
   .cart-swipe-actions{position:absolute;z-index:0;inset:0 0 0 auto;width:104px;display:flex;align-items:stretch;justify-content:center;background:#ee4d2d}
   .cart-swipe-actions .cart-remove{width:100%;height:100%;padding:0;border:0;border-radius:0;background:#ee4d2d;color:#fff;font-size:16px;font-weight:500}
 }
+
+
+/* Tombol Hapus mengikuti tinggi area satu baris produk yang digeser */
+@media(max-width:720px){
+  .cart-line{position:relative!important;overflow:hidden}
+  .cart-swipe-actions{
+    position:absolute!important;
+    top:0!important;right:0!important;bottom:0!important;left:auto!important;
+    width:104px!important;height:100%!important;min-height:100%;
+    display:flex!important;align-items:stretch!important;
+  }
+  .cart-swipe-actions .cart-remove{
+    display:grid!important;place-items:center;
+    width:100%!important;height:100%!important;min-height:100%;
+    margin:0!important;padding:0!important;
+  }
+}
