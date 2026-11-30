@@ -259,8 +259,8 @@ function addToCart(id, variantId='') {
   const itemKey = id + ':' + (variantId || '');
   const existing = cart.find(item => item.key === itemKey);
   const itemName = product.name + (variant ? ' — ' + variant.option_value : '');
-  if (existing) existing.quantity += 1;
-  else cart.push({key:itemKey, id, variantId:variant ? variant.id : '', name:itemName, quantity:1});
+  if (existing) { existing.quantity += 1; existing.selected = true; }
+  else cart.push({key:itemKey, id, variantId:variant ? variant.id : '', name:itemName, quantity:1, selected:true});
   renderCart();
   $('#variant-picker').hidden = true;
 }
@@ -303,13 +303,47 @@ function renderCart() {
   $('#cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
   const wrap = $('#cart-items');
   wrap.innerHTML = '';
-  if (!cart.length) wrap.innerHTML = '<p class="cart-empty">Keranjangmu masih kosong.</p>';
-  let cartTotal = 0;
+  if (!cart.length) {
+    wrap.innerHTML = '<p class="cart-empty">Keranjangmu masih kosong.</p>';
+  } else {
+    const selectAllRow = document.createElement('label');
+    selectAllRow.className = 'cart-select-all';
+    const selectAll = document.createElement('input');
+    selectAll.type = 'checkbox';
+    selectAll.checked = cart.every(item => item.selected !== false);
+    selectAll.indeterminate = cart.some(item => item.selected !== false) && !selectAll.checked;
+    selectAll.addEventListener('change', () => {
+      cart.forEach(item => item.selected = selectAll.checked);
+      renderCart();
+    });
+    const selectAllText = document.createElement('span');
+    selectAllText.textContent = 'Pilih semua (' + cart.length + ')';
+    selectAllRow.append(selectAll, selectAllText);
+    wrap.append(selectAllRow);
+  }
+
+  let selectedTotal = 0;
+  let selectedCount = 0;
   cart.forEach(item => {
     const pricing = getCartItemPricing(item);
-    cartTotal += pricing.subtotal;
+    const selected = item.selected !== false;
+    if (selected) { selectedTotal += pricing.subtotal; selectedCount += item.quantity; }
+
     const line = document.createElement('div');
-    line.className = 'cart-line';
+    line.className = 'cart-line' + (selected ? ' is-selected' : '');
+
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'cart-item-check';
+    check.checked = selected;
+    check.setAttribute('aria-label', 'Pilih ' + (pricing.product?.name || item.name));
+    check.addEventListener('change', () => { item.selected = check.checked; renderCart(); });
+
+    const image = document.createElement('img');
+    image.className = 'cart-item-image';
+    image.alt = '';
+    image.src = pricing.product?.image || '';
+    image.hidden = !pricing.product?.image;
 
     const details = document.createElement('div');
     details.className = 'cart-item-details';
@@ -338,6 +372,7 @@ function renderCart() {
         const duplicate = cart.find(other => other !== item && other.id === item.id && other.variantId === nextVariant.id);
         if (duplicate) {
           duplicate.quantity += item.quantity;
+          duplicate.selected = duplicate.selected !== false || item.selected !== false;
           cart.splice(cart.indexOf(item), 1);
         } else {
           item.variantId = nextVariant.id;
@@ -357,15 +392,18 @@ function renderCart() {
     price.textContent = formatPrice(pricing.unitPrice) + ' / item';
     details.append(price);
 
-    const quantity = document.createElement('input');
-    quantity.className = 'cart-quantity';
-    quantity.type = 'number'; quantity.min = '1'; quantity.step = '1'; quantity.inputMode = 'numeric';
-    quantity.setAttribute('aria-label', 'Jumlah ' + item.name);
-    quantity.value = String(item.quantity);
-    quantity.addEventListener('change', () => {
-      item.quantity = Math.max(1, Math.floor(Number(quantity.value) || 1));
-      renderCart();
-    });
+    const quantity = document.createElement('div');
+    quantity.className = 'cart-quantity-control';
+    const minus = document.createElement('button');
+    minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'Kurangi jumlah');
+    minus.disabled = item.quantity <= 1;
+    minus.addEventListener('click', () => { item.quantity = Math.max(1, item.quantity - 1); renderCart(); });
+    const quantityValue = document.createElement('span');
+    quantityValue.textContent = String(item.quantity);
+    const plus = document.createElement('button');
+    plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'Tambah jumlah');
+    plus.addEventListener('click', () => { item.quantity += 1; renderCart(); });
+    quantity.append(minus, quantityValue, plus);
 
     const subtotal = document.createElement('strong');
     subtotal.className = 'cart-item-subtotal';
@@ -376,16 +414,17 @@ function renderCart() {
     remove.type = 'button';
     remove.textContent = 'Hapus';
     remove.setAttribute('aria-label', 'Hapus ' + item.name);
-    remove.addEventListener('click', () => {
-      cart.splice(cart.indexOf(item), 1);
-      renderCart();
-    });
+    remove.addEventListener('click', () => { cart.splice(cart.indexOf(item), 1); renderCart(); });
 
-    line.append(details, variantControl, quantity, subtotal, remove);
+    line.append(check, image, details, variantControl, quantity, subtotal, remove);
     wrap.append(line);
   });
-  $('#cart-subtotal').textContent = formatPrice(cartTotal);
-  $('#cart-checkout').disabled = cart.length === 0;
+
+  const totalRow = $('.cart-total-row', $('#cart-drawer'));
+  if (totalRow) totalRow.querySelector('span').textContent = 'Total (' + selectedCount + ' item)';
+  $('#cart-subtotal').textContent = formatPrice(selectedTotal);
+  $('#cart-checkout').disabled = selectedCount === 0;
+  $('#cart-checkout').textContent = 'Checkout';
 }
 function openCart(open) {
   $('#cart-drawer').classList.toggle('open', open);
@@ -427,8 +466,8 @@ function renderOrderCartItems() {
   });
 }
 $('#cart-checkout').addEventListener('click', () => {
-  if (!cart.length) return;
-  orderCartItems = cart.map(item => ({...item}));
+  if (!cart.length || !cart.some(item => item.selected !== false)) return;
+  orderCartItems = cart.filter(item => item.selected !== false).map(item => ({...item}));
   const first = orderCartItems[0];
   productSelect.value = first.id;
   renderVariantOptions(first.variantId || '');
