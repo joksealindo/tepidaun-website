@@ -325,3 +325,14 @@ body.cart-open{overflow:hidden}
  .cart-drawer{width:min(900px,96vw);padding:28px 32px}
  .cart-line{grid-template-columns:22px 86px minmax(150px,1fr) minmax(120px,160px) 104px minmax(100px,auto) auto}
 }
+
+
+/* Variasi berada tepat di bawah judul produk; tanpa harga per item */
+.cart-item-details{align-items:flex-start}
+.cart-item-details .cart-variant-select{background:#f9f5ef;border-color:#e3ded5}
+.cart-item-details .cart-no-variant{background:#f9f5ef}
+.cart-item-price{display:none!important}
+@media(max-width:720px){
+ .cart-item-details .cart-variant-select,
+ .cart-item-details .cart-no-variant{grid-column:auto;grid-row:auto;margin-top:0}
+}
