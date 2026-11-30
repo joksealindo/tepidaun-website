@@ -17,9 +17,9 @@ body{margin:0;color:var(--ink);background:#fff;font-family:Arial,Helvetica,sans-
 .menu-panel a:hover{background:#f2f3ed}
 @media(max-width:720px){.nav-header{height:52px;padding:0 11px 0 15px;gap:12px}.brand{height:36px;gap:10px}.brand img{width:28px;height:36px}.wordmark{font-size:25px;transform:translateY(3px)}.menu-toggle{top:5px}.menu-panel{right:10px;top:46px}}
 @media(max-width:390px){.wordmark{font-size:25px}}
-.hero{position:relative;min-height:610px;overflow:hidden;background:var(--cream);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.88fr);align-items:center;padding:52px clamp(26px,6vw,92px) 34px;isolation:isolate}
+.hero{position:relative;min-height:610px;overflow:hidden;background:var(--cream);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.88fr);align-items:center;padding:52px clamp(180px,18.5vw,355px) 34px clamp(180px,18.5vw,355px);isolation:isolate}
 .hero-scene{position:fixed;left:0;right:0;bottom:0;top:auto;height:100vh;z-index:0;background:linear-gradient(90deg,rgba(248,239,224,.97) 0%,rgba(248,239,224,.87) 45%,rgba(248,239,224,.12) 100%),url("../assets/hero/hero-mountain.png") center bottom/cover no-repeat;pointer-events:none}
-.hero-copy{position:relative;align-self:start;justify-self:center;padding-top:62px;width:100%;max-width:660px;z-index:2}
+.hero-copy{position:relative;align-self:start;justify-self:start;padding-top:62px;width:100%;max-width:660px;z-index:2}
 .hook-wrap{max-width:620px}
 .hero h1{font-family:"Arial Black",Arial,Helvetica,sans-serif;font-size:clamp(38px,5vw,70px);line-height:1.04;letter-spacing:-2.6px;font-weight:900;margin:0;color:#14251c;text-wrap:balance;max-width:650px}
 .hero h1 .hook-light{font-family:Arial,Helvetica,sans-serif;font-size:clamp(15px,.42em,29px);font-weight:300;letter-spacing:-.035em;line-height:1.2;display:block;white-space:nowrap;width:max-content;max-width:100%}
