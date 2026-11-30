@@ -379,3 +379,12 @@ body.cart-open{overflow:hidden}
   .cart-quantity-control span{height:28px}
   .cart-item-subtotal{line-height:20px}
 }
+
+
+/* Pilihan variasi berbentuk tombol agar proses tambah ke keranjang lebih singkat */
+.variant-picker-label{font-size:12px;margin:0 0 10px;color:#1c1b17}
+.variant-options{display:flex;flex-wrap:wrap;gap:9px}
+.variant-choice{min-height:42px;padding:9px 15px;border:1px solid #d5d4ca;border-radius:7px;background:#fff;color:#1c1b17;font:inherit;font-size:13px;cursor:pointer}
+.variant-choice.active{border-color:var(--green);background:#e9ecdf;color:#34432d;box-shadow:inset 0 0 0 1px var(--green)}
+.variant-choice:disabled{opacity:.42;cursor:not-allowed;text-decoration:line-through}
+#cart-variant-add:disabled{opacity:.45;cursor:not-allowed}
