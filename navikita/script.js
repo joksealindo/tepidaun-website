@@ -45,6 +45,96 @@
       }, 350);
     }, 6500);
   }
+
+  // Subtle floating dust particles, kept behind hero content.
+  const dustCanvas = document.getElementById("dust-canvas");
+  if (dustCanvas) {
+    const ctx = dustCanvas.getContext("2d", { alpha: true });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let particles = [];
+    let width = 0;
+    let height = 0;
+    let raf = 0;
+    let lastTime = 0;
+    let visible = true;
+    const mobileQuery = window.matchMedia("(max-width: 760px)");
+    const rand = (min, max) => min + Math.random() * (max - min);
+    const makeParticle = () => {
+      const mobile = mobileQuery.matches;
+      return {
+        x: rand(width * (mobile ? 0.08 : 0.34), width * (mobile ? 0.92 : 0.82)),
+        y: rand(height * (mobile ? 0.42 : 0.34), height * 1.02),
+        r: rand(0.55, 1.45),
+        alpha: 0,
+        target: rand(0.12, 0.34),
+        vx: rand(-5, 5),
+        vy: rand(-3.5, 2),
+        phase: rand(0, Math.PI * 2),
+        life: rand(3.5, 8),
+        age: rand(0, 8)
+      };
+    };
+    const resizeDust = () => {
+      const rect = dustCanvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dustCanvas.width = Math.round(width * dpr);
+      dustCanvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = mobileQuery.matches ? 24 : 48;
+      particles = Array.from({ length: count }, makeParticle);
+    };
+    const drawDust = time => {
+      if (!ctx || !visible || reducedMotion) return;
+      const dt = Math.min((time - (lastTime || time)) / 1000, 0.04);
+      lastTime = time;
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.age += dt;
+        p.phase += dt * 0.45;
+        p.x += (p.vx + Math.sin(p.phase) * 4) * dt;
+        p.y += (p.vy + Math.cos(p.phase * 0.7) * 2) * dt;
+        const fade = Math.min(1, p.age / 1.4, (p.life - p.age) / 1.6);
+        p.alpha = Math.max(0, p.target * fade);
+        if (p.age >= p.life || p.x < -8 || p.x > width + 8 || p.y < -8 || p.y > height + 8) {
+          Object.assign(p, makeParticle());
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(38, 40, 36, " + p.alpha.toFixed(3) + ")";
+        ctx.fill();
+      }
+      raf = window.requestAnimationFrame(drawDust);
+    };
+    const startDust = () => {
+      if (reducedMotion || !visible || raf) return;
+      lastTime = 0;
+      raf = window.requestAnimationFrame(drawDust);
+    };
+    const stopDust = () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    resizeDust();
+    if (!reducedMotion) {
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+          visible = entries[0].isIntersecting;
+          if (visible) startDust(); else stopDust();
+        });
+        observer.observe(dustCanvas);
+      } else {
+        startDust();
+      }
+      window.addEventListener("resize", () => {
+        resizeDust();
+        stopDust();
+        startDust();
+      }, { passive: true });
+    }
+  }
+
   const toggle = document.getElementById("menu-toggle");
   const menu = document.getElementById("nav-menu");
   if (toggle && menu) {
