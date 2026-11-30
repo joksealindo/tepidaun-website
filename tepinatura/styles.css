@@ -215,3 +215,12 @@
 .cart-item-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .cart-quantity{width:54px;height:32px;flex:0 0 54px;box-sizing:border-box;text-align:center;border:1px solid #d5d4ca;border-radius:5px;background:#fff;color:#1c1b17;font:inherit;padding:3px}
 .cart-line button{flex:0 0 auto}
+
+
+/* Ringkasan beberapa produk pada form pemesanan dari keranjang */
+.order-cart-items{grid-column:1/-1;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:4px}
+.order-cart-items[hidden]{display:none}
+.order-cart-items h3{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--ink)}
+.order-cart-line{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--ink)}
+.order-cart-line span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.order-cart-line span:last-child{white-space:nowrap}
