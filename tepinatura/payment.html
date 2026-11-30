@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pembayaran | Tepidaun</title>
+  <link rel="stylesheet" href="styles.css?v=20261130-19">
+</head>
+<body class="payment-page">
+  <main class="payment-shell">
+    <a class="payment-back" href="index.html">← Kembali ke Tepinatura</a>
+    <h1 class="payment-title">Pembayaran</h1>
+    <p>Selesaikan pembayaran pesanan Tepinatura melalui QRIS berikut.</p>
+    <section class="payment-card">
+      <p>Nomor pesanan</p><strong id="payment-order-number">—</strong>
+      <p style="margin-top:20px">Total yang harus dibayar</p>
+      <div class="payment-total" id="payment-total">—</div>
+      <p class="payment-note">Pindai QRIS GoPay Merchant Tepidaun menggunakan aplikasi pembayaran yang mendukung QRIS. Masukkan nominal tepat sesuai total tagihan di atas.</p>
+      <img class="payment-qr" src="qris-tepidaun.png" alt="QRIS GoPay Merchant Tepidaun">
+      <p style="text-align:center;font-weight:600">TEPIDAUN · GoPay Merchant</p>
+    </section>
+    <section class="payment-card">
+      <h2>Konfirmasi pembayaran</h2>
+      <p>Setelah membayar, unggah bukti pembayaran agar pesanan dapat kami verifikasi.</p>
+      <label for="proof-file">Bukti pembayaran (JPG, PNG, atau PDF)</label>
+      <input class="payment-proof" id="proof-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+      <button class="payment-action" id="submit-proof" type="button">Kirim Bukti Pembayaran</button>
+      <p id="payment-feedback" role="status" aria-live="polite"></p>
+    </section>
+    <p class="payment-note">Pesanan diproses setelah pembayaran diverifikasi oleh admin Tepidaun. Simpan nomor pesanan untuk keperluan konfirmasi.</p>
+  </main>
+  <script>
+  const fmt = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+  let order = null;
+  try { order = JSON.parse(sessionStorage.getItem('tepidaun_payment_order') || 'null'); } catch(e) {}
+  const feedback = document.getElementById('payment-feedback');
+  if (!order || !order.id || !order.number || !Number.isFinite(Number(order.total))) {
+    document.querySelector('.payment-shell').innerHTML = '<a class="payment-back" href="index.html">← Kembali ke Tepinatura</a><h1 class="payment-title">Pesanan tidak ditemukan</h1><p>Silakan kembali ke keranjang dan ulangi proses checkout.</p>';
+  } else {
+    document.getElementById('payment-order-number').textContent = order.number;
+    document.getElementById('payment-total').textContent = fmt(Number(order.total));
+  }
+  document.getElementById('submit-proof').addEventListener('click', async () => {
+    const file = document.getElementById('proof-file').files[0];
+    if (!order) return;
+    if (!file) { feedback.textContent = 'Pilih file bukti pembayaran terlebih dahulu.'; return; }
+    if (!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type) || file.size > 4*1024*1024) {
+      feedback.textContent = 'File harus JPG, PNG, WebP, atau PDF dengan ukuran maksimal 4 MB.'; return;
+    }
+    const button = document.getElementById('submit-proof');
+    button.disabled = true; button.textContent = 'Mengirim bukti…';
+    try {
+      const base64 = await new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+      const response = await fetch('https://woiwusrwbrsrabswjxal.supabase.co/functions/v1/submit-payment-proof', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE'},
+        body:JSON.stringify({order_id:order.id,order_number:order.number,file_name:file.name,content_type:file.type,file_base64:base64})
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Bukti pembayaran gagal dikirim.');
+      feedback.textContent = 'Bukti pembayaran berhasil dikirim. Pesanan menunggu verifikasi admin Tepidaun.';
+      button.textContent = 'Bukti Terkirim';
+    } catch(error) {
+      feedback.textContent = error.message || 'Terjadi kesalahan saat mengirim bukti.';
+      button.disabled = false; button.textContent = 'Kirim Bukti Pembayaran';
+    }
+  });
+  </script>
+</body>
+</html>
