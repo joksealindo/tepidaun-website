@@ -643,7 +643,7 @@ async function fetchShippingQuote() {
     'apikey': SUPABASE_PUBLISHABLE_KEY,
     'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY
   };
-  const weight = Math.ceil(shippingWeight * quantity);
+  const weight = Math.ceil(totalWeight);
   const dimensionsKnown = /5\s?l/i.test(product.name || '');
   const tasks = [];
   const errors = [];
