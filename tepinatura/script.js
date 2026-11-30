@@ -340,6 +340,10 @@ function renderCart() {
 
     const line = document.createElement('div');
     line.className = 'cart-line' + (selected ? ' is-selected' : '');
+    const content = document.createElement('div');
+    content.className = 'cart-line-content';
+    const actions = document.createElement('div');
+    actions.className = 'cart-swipe-actions';
 
     const check = document.createElement('input');
     check.type = 'checkbox';
@@ -423,7 +427,34 @@ function renderCart() {
     remove.addEventListener('click', () => { cart.splice(cart.indexOf(item), 1); renderCart(); });
 
     if (variantControl) details.append(variantControl);
-    line.append(check, image, details, quantity, subtotal, remove);
+    content.append(check, image, details, quantity, subtotal);
+    actions.append(remove);
+    line.append(content, actions);
+    let swipeStartX = 0, swipeStartY = 0, swipeDeltaX = 0, swiping = false;
+    const revealWidth = 104;
+    content.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' || event.target.closest('button, input, select, a')) return;
+      swipeStartX = event.clientX; swipeStartY = event.clientY; swipeDeltaX = 0; swiping = true;
+      content.style.transition = 'none'; content.setPointerCapture(event.pointerId);
+    });
+    content.addEventListener('pointermove', event => {
+      if (!swiping) return;
+      const dx = event.clientX - swipeStartX, dy = event.clientY - swipeStartY;
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { swiping = false; return; }
+      if (Math.abs(dx) > 5) event.preventDefault();
+      swipeDeltaX = Math.max(-revealWidth, Math.min(0, dx + (content.dataset.revealed === 'true' ? -revealWidth : 0)));
+      content.style.transform = 'translateX(' + swipeDeltaX + 'px)';
+    });
+    const finishSwipe = () => {
+      if (!swiping) return;
+      swiping = false; content.style.transition = '';
+      const reveal = swipeDeltaX < -revealWidth * 0.32;
+      content.dataset.revealed = reveal ? 'true' : 'false';
+      content.style.transform = reveal ? 'translateX(-' + revealWidth + 'px)' : '';
+      line.classList.toggle('is-swiped', reveal);
+    };
+    content.addEventListener('pointerup', finishSwipe);
+    content.addEventListener('pointercancel', finishSwipe);
     wrap.append(line);
   });
 
