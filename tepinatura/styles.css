@@ -568,3 +568,62 @@ body.cart-open{overflow:hidden}
   #cart-items .cart-price-amount{font-size:15px;font-weight:700}
   #cart-items .cart-swipe-actions{width:72px!important}
 }
+
+
+/* Dedicated Tepidaun checkout page */
+.checkout-page{background:#f7f7f3}
+.checkout-page .shop-header{position:sticky;top:0;z-index:50}
+.checkout-page .shop-name{font-size:14px;letter-spacing:.12em}
+.checkout-page .header-tools .search,
+.checkout-page .header-tools .cart-button,
+.checkout-page .header-tools .menu-button,
+.checkout-page .menu-panel{display:none!important}
+.checkout-page main{padding-top:24px;min-height:calc(100vh - 170px)}
+.checkout-page main>.hero,
+.checkout-page main>.category,
+.checkout-page .site-footer,
+.checkout-page .cart-backdrop,
+.checkout-page .cart-drawer,
+.checkout-page .variant-picker-backdrop{display:none!important}
+.checkout-page .order-section{
+  display:block!important;
+  width:min(900px,calc(100% - 40px));
+  margin:0 auto 56px;
+  padding:28px 34px 34px;
+  background:#fff;
+  border:1px solid #e5e5df;
+  border-radius:16px;
+  box-shadow:0 4px 18px #20251a0a;
+}
+.checkout-page .order-intro{margin-bottom:26px}
+.checkout-page .order-intro h2{font-size:30px;margin:0 0 8px;color:#1c1b17}
+.checkout-page .order-intro p{font-size:14px;color:#74756d;max-width:620px}
+.checkout-page .order-cart-items{
+  display:block;
+  margin:0 0 24px;
+  padding:18px 20px;
+  border:1px solid #e5e5df;
+  border-radius:10px;
+  background:#fbfbf8;
+}
+.checkout-page .order-cart-items h3{font-size:16px;margin:0 0 12px}
+.checkout-page .order-cart-line{
+  display:flex;justify-content:space-between;gap:16px;
+  padding:10px 0;border-top:1px solid #ecece6;font-size:13px
+}
+.checkout-page .order-form{max-width:none}
+.checkout-page .form-grid{gap:18px}
+.checkout-page .order-summary{margin-top:22px}
+.checkout-page .form-note{margin:14px 0 20px}
+.checkout-page .order-form>button[type="submit"]{width:100%;min-height:50px}
+.checkout-page .checkout-back{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;
+  color:#626b4e;text-decoration:none;font-size:13px;font-weight:600
+}
+.checkout-page .checkout-back:hover{text-decoration:underline}
+@media(max-width:720px){
+  .checkout-page main{padding-top:12px}
+  .checkout-page .order-section{width:calc(100% - 24px);padding:22px 16px 26px;margin-bottom:28px;border-radius:12px}
+  .checkout-page .order-intro h2{font-size:25px}
+  .checkout-page .order-cart-items{padding:14px}
+}
