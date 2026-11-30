@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NAVIKITA membantu pendaki mengenali jalur, mengetahui posisi, memperkirakan waktu perjalanan, dan merekam jejak pendakian.">
+  <meta name="theme-color" content="#f5eee3">
+  <title>NAVIKITA — Kenali Jalurmu, Ketahui Langkahmu</title>
+  <link rel="preload" as="image" href="../assets/pillars/navikita.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav-header">
+    <a class="brand" href="../" aria-label="Kembali ke Tepidaun">
+      <img src="../assets/logo/logo-tepidaun.png" alt="">
+      <span class="wordmark"><span>NAVI</span><b>KITA</b></span>
+    </a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="menu-panel" id="nav-menu">
+      <a href="../">Tepidaun</a>
+      <a href="#manfaat">Manfaat</a>
+      <a href="#unduh">Unduh NAVIKITA</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="NAVIKITA">
+      <div class="hero-scene" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <div class="hook-wrap">
+          <h1 id="hero-hook">Sering bertanya, masih berapa lama sampai puncak?</h1>
+        </div>
+      </div>
+      <div class="phone-wrap">
+        <img class="phone-screen" src="../assets/pillars/navikita.png" alt="Tampilan aplikasi NAVIKITA pada smartphone dengan peta jalur pendakian">
+      </div>
+    </section>
+
+    <section class="benefits" id="manfaat" aria-label="Manfaat NAVIKITA">
+      <article class="benefit">
+        <span class="benefit-icon pin" aria-hidden="true">⌖</span>
+        <div><h2>Kenali posisi</h2><p>Lihat posisimu di jalur pendakian.</p></div>
+      </article>
+      <article class="benefit">
+        <span class="benefit-icon" aria-hidden="true">◷</span>
+        <div><h2>Estimasi waktu</h2><p>Perkirakan waktu menuju pos berikutnya.</p></div>
+      </article>
+      <article class="benefit">
+        <span class="benefit-icon route" aria-hidden="true">⌁</span>
+        <div><h2>Rekam perjalanan</h2><p>Simpan jejak pendakian dan lihat kembali rutenya.</p></div>
+      </article>
+    </section>
+
+    <section class="download" id="unduh">
+      <h2>Mulai perjalananmu bersama NAVIKITA.</h2>
+      <div class="download-actions">
+        <a class="store-button" href="https://github.com/joksealindo/navikita-download/releases" target="_blank" rel="noopener">
+          <span class="store-mark play-mark" aria-hidden="true">▶</span>
+          <span><small>Unduh aplikasi Android</small><strong>Download NAVIKITA</strong></span>
+        </a>
+        <span class="store-button ios-button" aria-label="NAVIKITA untuk iOS belum tersedia">
+          <span class="store-mark apple-mark" aria-hidden="true">●</span>
+          <span><small>Untuk iOS</small><strong>Segera hadir</strong></span>
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <a href="../">Tepidaun</a>
+    <span>© <span id="year"></span> NAVIKITA</span>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
