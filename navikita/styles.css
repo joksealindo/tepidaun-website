@@ -27,13 +27,13 @@ body{margin:0;color:var(--ink);background:#fff;font-family:Arial,Helvetica,sans-
 .hero h1 .hook-bold{font-family:"Arial Black",Arial,Helvetica,sans-serif;font-weight:900;display:block;line-height:1.04}
 .phone-wrap{height:530px;display:flex;justify-content:center;align-items:center;position:relative;z-index:1}
 .phone-screen{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;filter:none;}
-.benefits{position:relative;z-index:2;background:rgba(248,247,243,.94);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1240px;margin:0 auto;padding:38px 30px 34px}
+.benefits{position:relative;z-index:2;background:transparent;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1240px;margin:0 auto;padding:38px 30px 34px}
 .benefit{display:flex;align-items:flex-start;gap:15px;padding:8px 24px;border-right:1px solid #dedbd5}
 .benefit:last-child{border-right:0}
 .benefit-icon{font-size:42px;line-height:1;color:var(--orange);font-weight:700;min-width:42px;text-align:center}
 .benefit h2{font-size:clamp(17px,1.65vw,23px);line-height:1.15;margin:2px 0 8px;font-weight:800}
 .benefit p{font-size:15px;line-height:1.45;color:#44413c;margin:0;max-width:260px}
-.download{position:relative;z-index:2;text-align:center;padding:22px 20px 58px;background:linear-gradient(180deg,#fff 0%,#f7f5f0 100%)}
+.download{position:relative;z-index:2;text-align:center;padding:22px 20px 58px;background:transparent}
 .download h2{font-size:clamp(22px,2.5vw,32px);line-height:1.2;margin:0 0 24px;font-weight:800;letter-spacing:-.6px}
 .download-actions{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 .store-button{display:flex;align-items:center;gap:12px;min-width:220px;padding:12px 20px;border-radius:10px;background:#111;color:#fff;text-decoration:none;text-align:left;box-shadow:0 4px 10px #00000012}
