@@ -363,3 +363,19 @@ body.cart-open{overflow:hidden}
   .cart-item-subtotal{grid-column:3;grid-row:3;align-self:center;text-align:left;font-size:15px}
   .cart-line .cart-remove{grid-column:4;grid-row:3;justify-self:end;align-self:center;padding:3px 0}
 }
+
+
+/* Final alignment for cart variant and quantity controls */
+@media(min-width:721px){
+  .cart-variant-select{height:34px}
+}
+@media(max-width:720px){
+  .cart-line{row-gap:4px}
+  .cart-item-image{align-self:end}
+  .cart-item-name{line-height:1.25}
+  .cart-item-details .cart-variant-select{height:30px;padding-top:0;padding-bottom:0}
+  .cart-quantity-control{height:30px}
+  .cart-quantity-control button,
+  .cart-quantity-control span{height:28px}
+  .cart-item-subtotal{line-height:20px}
+}
