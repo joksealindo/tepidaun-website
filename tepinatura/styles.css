@@ -264,3 +264,21 @@ body.cart-open{overflow:hidden}
  .cart-drawer{border-radius:0}
  .cart-backdrop{backdrop-filter:blur(1.5px)}
 }
+
+
+/* Dropdown variasi yang dapat diubah langsung dari keranjang */
+.cart-variant-select{
+  width:100%;min-width:0;height:36px;padding:0 9px;
+  border:1px solid #d5d4ca;border-radius:6px;background:#fff;
+  color:#1c1b17;font:inherit;font-size:12px;
+}
+.cart-no-variant{font-size:11px;color:#77776d}
+.cart-line{grid-template-columns:minmax(0,1fr) minmax(115px,145px) 58px minmax(100px,auto) auto}
+@media(max-width:720px){
+  .cart-line{grid-template-columns:minmax(0,1fr) 54px auto;gap:9px}
+  .cart-item-details{grid-column:1;grid-row:1}
+  .cart-variant-select,.cart-no-variant{grid-column:1;grid-row:2;max-width:100%;margin-top:7px}
+  .cart-quantity{grid-column:2;grid-row:1;width:50px;height:34px}
+  .cart-item-subtotal{grid-column:3;grid-row:1;font-size:12px}
+  .cart-line .cart-remove{grid-column:3;grid-row:2;justify-self:end;padding:2px 0}
+}
