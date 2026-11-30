@@ -953,26 +953,83 @@ shippingSelect.addEventListener('change', () => {
 });
 
 // Validate the live quote before accepting the order details.
-$('#order-form').addEventListener('submit', event => {
+$('#order-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  if ((!orderCartItems || !orderCartItems.length) && !data.get('product')) {
-    $('#form-feedback').textContent = 'Silakan kembali ke keranjang dan pilih produk terlebih dahulu.';
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const feedback = $('#form-feedback');
+  if (!orderCartItems || !orderCartItems.length) {
+    feedback.textContent = 'Keranjang pesanan tidak ditemukan. Silakan kembali ke Tepinatura.';
     return;
   }
   if (!currentShippingRate) {
-    $('#form-feedback').textContent = 'Tarif pengiriman belum tersedia. Lengkapi wilayah dan pin tujuan, lalu klik Cek Ongkos Kirim.';
+    feedback.textContent = 'Tarif pengiriman belum tersedia. Klik Cek Ongkos Kirim terlebih dahulu.';
     return;
   }
-  const {product, quantity, variant, unitPrice, requiresVariant, items, productTotal} = selectedProductAndQuantity();
-  if(requiresVariant&&!variant){$('#form-feedback').textContent='Pilih variasi produk terlebih dahulu.';return;}
-  if(productTotal===null){$('#form-feedback').textContent='Periksa kembali produk, variasi, dan berat produk.';return;}
+  const selected = selectedProductAndQuantity();
+  if (selected.productTotal === null || !selected.items.length) {
+    feedback.textContent = 'Periksa kembali produk, variasi, dan berat produk.';
+    return;
+  }
   const shippingCost = Number(currentShippingRate.discounted_cost ?? currentShippingRate.cost);
-  const orderDescription = items.map(item => item.name + ' × ' + item.quantity).join('; ');
-  $('#form-feedback').textContent = 'Rincian sementara: ' + orderDescription +
-    ' · Produk ' + formatPrice(productTotal) + ' · Ongkir ' + (currentShippingRate.service_name || currentShippingRate.courier_name || 'pengiriman') + ' ' + formatPrice(shippingCost) +
-    ' · Total ' + formatPrice(productTotal + shippingCost) +
-    '. Tahap pengiriman pesanan melalui WhatsApp akan disambungkan berikutnya.';
+  if (!Number.isFinite(shippingCost) || shippingCost < 0) {
+    feedback.textContent = 'Tarif pengiriman tidak valid. Silakan hitung ulang ongkir.';
+    return;
+  }
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Menyimpan pesanan…';
+  feedback.textContent = 'Sedang membuat nomor pesanan. Mohon jangan tutup halaman ini.';
+  try {
+    const response = await fetch(SUPABASE_URL + '/functions/v1/create-order', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({
+        customer: {
+          name: String(data.get('name') || '').trim(),
+          phone: String(data.get('phone') || '').trim(),
+          province_id: provinceSelect.value,
+          regency_id: citySelect.value,
+          district_id: districtSelect.value,
+          address: String(data.get('address') || '').trim(),
+          latitude: destinationLatInput.value,
+          longitude: destinationLngInput.value
+        },
+        items: orderCartItems.map(item => ({
+          product_id: item.id,
+          variant_id: item.variantId || null,
+          quantity: Number(item.quantity)
+        })),
+        shipping: {
+          cost: shippingCost,
+          courier_code: currentShippingRate.courier_code || currentShippingRate.courier || currentShippingRate.courier_name,
+          courier_name: currentShippingRate.courier_name || currentShippingRate.courier_code || 'Kurir',
+          service_code: currentShippingRate.service_code,
+          service_name: currentShippingRate.service_name || currentShippingRate.service_code,
+          etd: currentShippingRate.etd_text || currentShippingRate.etd || ''
+        }
+      })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || 'Pesanan gagal dibuat.');
+    const paymentOrder = {
+      id: result.order_id,
+      number: result.order_number,
+      total: Number(result.total_amount),
+      createdAt: new Date().toISOString()
+    };
+    sessionStorage.setItem('tepidaun_payment_order', JSON.stringify(paymentOrder));
+    sessionStorage.removeItem('tepidaun_checkout_items');
+    window.location.href = 'payment.html';
+  } catch (error) {
+    feedback.textContent = error.message || 'Terjadi kesalahan. Silakan coba kembali.';
+    submitButton.disabled = false;
+    submitButton.textContent = 'Buat Pesanan & Lanjut Pembayaran';
+  }
 });
 renderProducts();
 renderCart();
