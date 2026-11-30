@@ -546,3 +546,25 @@ body.cart-open{overflow:hidden}
     font-size:12px!important;
   }
 }
+
+
+/* Desktop cart compact width and clearer spacing before remove action */
+@media(min-width:721px){
+  .cart-drawer{width:min(700px,96vw)!important;max-width:700px!important;box-sizing:border-box}
+  #cart-items .cart-line{
+    grid-template-columns:minmax(0,1fr) 72px!important;
+    column-gap:20px!important;
+  }
+  #cart-items .cart-line-content{
+    grid-template-columns:22px 76px minmax(0,1fr) 92px 118px!important;
+    gap:12px!important;
+  }
+  #cart-items .cart-item-image{width:76px;height:76px}
+  #cart-items .cart-item-subtotal{
+    display:flex;align-items:baseline;justify-content:flex-end;gap:4px;
+    white-space:nowrap;font-size:15px!important;
+  }
+  #cart-items .cart-price-currency{font-size:11px;font-weight:500}
+  #cart-items .cart-price-amount{font-size:15px;font-weight:700}
+  #cart-items .cart-swipe-actions{width:72px!important}
+}
