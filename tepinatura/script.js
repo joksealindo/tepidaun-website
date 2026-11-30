@@ -795,7 +795,7 @@ async function fetchShippingQuote() {
     'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY
   };
   const weight = Math.ceil(totalWeight);
-  const dimensionsKnown = /5\s?l/i.test(product.name || '');
+  // Use Biteship for every cart item; default parcel dimensions are supplied below.
   const tasks = [];
   const errors = [];
 
@@ -824,7 +824,7 @@ async function fetchShippingQuote() {
   }
 
   // Biteship is requested independently when the buyer explicitly checks shipping.
-  if (destinationPoint && dimensionsKnown) {
+  if (destinationPoint) {
     tasks.push((async () => {
       const response = await fetch(SUPABASE_URL + '/functions/v1/shipping-rates', {
         method: 'POST',
@@ -863,10 +863,8 @@ async function fetchShippingQuote() {
       errors.push('Ekspedisi lain: ' + (error.message || 'gagal dihitung'));
       return [];
     }));
-  } else if (!destinationPoint) {
-    errors.push('Ekspedisi lain: ketuk peta untuk memasang pin tujuan.');
   } else {
-    errors.push('Ekspedisi lain: dimensi produk ini belum diatur.');
+    errors.push('Ekspedisi Biteship: ketuk peta untuk memasang pin tujuan.');
   }
 
   const resultSets = await Promise.all(tasks);
