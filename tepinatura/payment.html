@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Pembayaran | Tepidaun</title>
-  <link rel="stylesheet" href="styles.css?v=20261130-21">
+  <link rel="stylesheet" href="styles.css?v=20261130-22">
 </head>
 <body class="payment-page">
   <main class="payment-shell">
@@ -124,8 +124,9 @@
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || 'Bukti pembayaran gagal dikirim.');
-      feedback.textContent = 'Bukti pembayaran berhasil dikirim. Pesanan menunggu verifikasi admin Tepidaun.';
+      feedback.textContent = 'Bukti pembayaran berhasil dikirim. Mengalihkan ke status pesanan…';
       button.textContent = 'Bukti Terkirim';
+      window.location.href = 'order-status.html?number=' + encodeURIComponent(order.number);
     } catch(error) {
       feedback.textContent = error.message || 'Terjadi kesalahan saat mengirim bukti.';
       button.disabled = false; button.textContent = 'Kirim Bukti Pembayaran';
