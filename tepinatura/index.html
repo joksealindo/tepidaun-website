@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130-3-3">
+  <link rel="stylesheet" href="styles.css?v=20261130-4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -109,7 +109,7 @@
   <aside class="cart-drawer" id="cart-drawer" aria-label="Keranjang belanja" aria-hidden="true">
     <div class="drawer-heading"><h2>Keranjang</h2><button id="cart-close" aria-label="Tutup keranjang">×</button></div>
     <div id="cart-items" class="cart-items"><p class="cart-empty">Keranjangmu masih kosong.</p></div>
-    <button id="cart-checkout" class="primary-button" disabled>Lanjut ke pemesanan <span>›</span></button>
+    <div class="cart-footer"><div class="cart-total-row"><span>Subtotal</span><strong id="cart-subtotal">Rp0</strong></div><button id="cart-checkout" class="primary-button" disabled>Lanjut ke pemesanan <span>›</span></button></div>
   </aside>
   <div class="variant-picker-backdrop" id="variant-picker" hidden role="dialog" aria-modal="true" aria-labelledby="variant-picker-title">
     <div class="variant-picker-panel">
@@ -121,6 +121,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=20261130-3"></script>
+  <script src="script.js?v=20261130-4"></script>
 </body>
 </html>
