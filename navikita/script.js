@@ -11,9 +11,9 @@
       "malah beda basecamp"
     ],
     [
-      "Katanya 15mnt lg sampai puncak",
-      "Ternyata msh 1 jam",
-      "Perjalanan panjang"
+      "Katanya 15 mnt lg sampai puncak",
+      "Udah jalan 1 jam",
+      "dan masih belum nyampai"
     ]
   ];
   const heading = document.getElementById("hero-hook");
