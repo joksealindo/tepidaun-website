@@ -62,7 +62,7 @@
       el.className = "mountain-name";
       return el;
     };
-    const visibleNames = Array.from({ length: 6 }, createMountainName);
+    const visibleNames = Array.from({ length: 12 }, createMountainName);
     mountainLayer.replaceChildren(...visibleNames);
     const placeMountainName = (el, initial = false) => {
       const mobile = window.matchMedia("(max-width: 760px)").matches;
@@ -70,7 +70,7 @@
       el.textContent = name;
       el.style.left = randName(mobile ? 5 : 7, mobile ? 88 : 88) + "%";
       el.style.top = randName(mobile ? 17 : 12, mobile ? 88 : 86) + "%";
-      el.style.fontSize = randName(15, 40) + "px";
+      el.style.fontSize = randName(15, 25) + "px";
       el.style.setProperty("--name-opacity", randName(0.30, 0.60).toFixed(2));
       if (mountainNames.length === 0) mountainNames.push(
         "SUMBING", "SINDORO", "PRAU", "SLAMET", "MERBABU",
