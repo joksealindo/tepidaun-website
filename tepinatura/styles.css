@@ -682,3 +682,9 @@ body:not(.checkout-page) .order-section{display:none!important}
 .payment-action{background:#353b2b;color:#fff;border:0;border-radius:9px;padding:13px 20px;font-weight:600;cursor:pointer}
 .payment-action:disabled{opacity:.55;cursor:wait}
 @media(max-width:640px){.payment-shell{margin:12px;padding:22px 18px;border-radius:14px}.payment-title{font-size:27px}}
+
+
+/* Cart currency label smaller than the total amount */
+#cart-subtotal{display:inline-flex;align-items:baseline;gap:4px}
+#cart-subtotal .cart-total-currency{font-size:12px!important;font-weight:500!important;line-height:1}
+#cart-subtotal .cart-total-amount{font-size:22px!important;font-weight:700!important;line-height:1}
