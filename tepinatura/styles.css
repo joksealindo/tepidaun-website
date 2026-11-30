@@ -505,3 +505,44 @@ body.cart-open{overflow:hidden}
     line-height:1!important;
   }
 }
+
+
+/* Desktop cart: show the remove action beside each product (swipe is mobile-only) */
+@media(min-width:721px){
+  #cart-items .cart-line{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 72px!important;
+    align-items:stretch!important;
+    gap:0!important;
+    overflow:hidden;
+  }
+  #cart-items .cart-line-content{
+    display:grid!important;
+    grid-template-columns:22px 86px minmax(150px,1fr) 104px minmax(100px,auto)!important;
+    align-items:center!important;
+    gap:14px!important;
+    min-width:0;
+  }
+  #cart-items .cart-swipe-actions{
+    display:flex!important;
+    position:static!important;
+    width:72px!important;
+    min-height:100%;
+    align-items:stretch!important;
+    background:#ee4d2d!important;
+  }
+  #cart-items .cart-swipe-actions .cart-remove{
+    display:flex!important;
+    width:100%!important;
+    min-height:100%!important;
+    align-items:center!important;
+    justify-content:center!important;
+    margin:0!important;
+    padding:8px!important;
+    border:0!important;
+    border-radius:0!important;
+    background:#ee4d2d!important;
+    color:#fff!important;
+    font-size:12px!important;
+  }
+}
