@@ -662,3 +662,9 @@ body.cart-open{overflow:hidden}
 
 /* Halaman katalog: form pemesanan sudah dipindahkan ke checkout terpisah */
 body:not(.checkout-page) .order-section{display:none!important}
+
+
+/* Ensure hidden legacy product/quantity fields stay hidden despite label display styles */
+.checkout-page .field-product[hidden],
+.checkout-page .field-variant[hidden],
+.checkout-page .field-quantity[hidden]{display:none!important}
