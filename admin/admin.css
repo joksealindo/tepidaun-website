@@ -63,3 +63,20 @@
 @media(max-width:760px){.variant-thumb{width:52px;height:52px;flex-basis:52px}}
 
 @media(min-width:761px){.variant-row{grid-template-columns:minmax(150px,1.2fr) minmax(110px,.8fr) minmax(75px,.55fr) minmax(105px,.7fr) minmax(165px,1.15fr) auto auto}}
+
+/* Verifikasi pembayaran dalam dashboard utama */
+.payment-order-row{grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px}
+.payment-order-row .product-meta{line-height:1.6}
+.payment-dialog{width:min(760px,calc(100% - 28px));max-height:90vh;overflow:auto}
+.payment-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.payment-detail-grid>div,.payment-proof-wrap{background:#f7f7f4;border:1px solid var(--line);border-radius:8px;padding:13px}
+.payment-detail-grid small,.payment-proof-wrap small{display:block;font-size:10px;color:var(--muted);margin-bottom:7px}
+.payment-detail-grid strong{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.payment-items-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:12px}
+.payment-items-table th,.payment-items-table td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+.payment-items-table th:last-child,.payment-items-table td:last-child{text-align:right}
+.payment-proof-image{display:block;max-width:100%;max-height:430px;object-fit:contain;margin:10px auto;border-radius:7px}
+.payment-proof-wrap>a{color:var(--olive);text-decoration:underline;font-size:13px}
+.payment-note-label{display:grid;gap:8px;margin-top:16px;font-size:12px}
+.payment-note-label textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit}
+@media(max-width:650px){.payment-order-row{grid-template-columns:1fr}.payment-detail-grid{grid-template-columns:1fr}.payment-order-row .row-actions button{width:100%}}
