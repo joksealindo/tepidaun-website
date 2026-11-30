@@ -132,6 +132,12 @@
       button.disabled = false; button.textContent = 'Kirim Bukti Pembayaran';
     }
   });
+
+  const requestedOrderNumber = new URLSearchParams(window.location.search).get('number');
+  if (requestedOrderNumber) {
+    document.getElementById('lookup-order-number').value = requestedOrderNumber;
+    document.getElementById('lookup-order-button').click();
+  }
   </script>
 </body>
 </html>
