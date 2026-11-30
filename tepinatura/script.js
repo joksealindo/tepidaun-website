@@ -513,14 +513,8 @@ function renderOrderCartItems() {
 $('#cart-checkout').addEventListener('click', () => {
   if (!cart.length || !cart.some(item => item.selected !== false)) return;
   orderCartItems = cart.filter(item => item.selected !== false).map(item => ({...item}));
-  const first = orderCartItems[0];
-  productSelect.value = first.id;
-  renderVariantOptions(first.variantId || '');
-  quantityInput.value = String(first.quantity);
-  renderOrderCartItems();
-  invalidateShippingQuote('Daftar produk siap dipesan. Lengkapi data penerima, lalu cek ongkos kirim.');
-  openCart(false);
-  $('#pemesanan').scrollIntoView({behavior:'smooth'});
+  sessionStorage.setItem('tepidaun_checkout_items', JSON.stringify(orderCartItems));
+  location.href = 'checkout.html';
 });
 
 // Close the expanded mobile search when tapping anywhere outside it.
@@ -957,4 +951,21 @@ $('#order-form').addEventListener('submit', event => {
 });
 renderProducts();
 renderCart();
-loadProducts();
+loadProducts().then(() => {
+  if (!document.body.classList.contains('checkout-page')) return;
+  let savedItems = [];
+  try { savedItems = JSON.parse(sessionStorage.getItem('tepidaun_checkout_items') || '[]'); } catch (_) {}
+  if (!Array.isArray(savedItems) || !savedItems.length) {
+    $('#form-feedback').textContent = 'Keranjang kosong. Silakan kembali ke Tepinatura dan pilih produk terlebih dahulu.';
+    return;
+  }
+  orderCartItems = savedItems;
+  const first = orderCartItems[0];
+  productSelect.value = first.id;
+  renderVariantOptions(first.variantId || '');
+  quantityInput.value = String(first.quantity || 1);
+  renderOrderCartItems();
+  updateOrderSummary();
+  invalidateShippingQuote('Produk dari keranjang sudah dimuat. Lengkapi alamat penerima, lalu cek ongkos kirim.');
+  $('#pemesanan').scrollIntoView({behavior:'instant',block:'start'});
+});
