@@ -325,11 +325,46 @@ function openCart(open) {
 $('#cart-open').addEventListener('click', () => openCart(true));
 $('#cart-close').addEventListener('click', () => openCart(false));
 $('#cart-backdrop').addEventListener('click', () => openCart(false));
+let orderCartItems = null;
+function renderOrderCartItems() {
+  const wrap = $('#order-cart-items');
+  const productField = $('.field-product');
+  const variantLabel = $('#order-variant-field');
+  const quantityField = $('.field-quantity');
+  if (!orderCartItems || !orderCartItems.length) {
+    wrap.hidden = true;
+    productField.hidden = false;
+    variantLabel.hidden = !(variantsByProduct.get(productSelect.value) || []).length;
+    quantityField.hidden = false;
+    return;
+  }
+  wrap.hidden = false;
+  productField.hidden = true;
+  variantLabel.hidden = true;
+  quantityField.hidden = true;
+  wrap.innerHTML = '<h3>Daftar produk</h3>';
+  orderCartItems.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'order-cart-line';
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    const qty = document.createElement('span');
+    qty.textContent = '× ' + item.quantity;
+    row.append(name, qty);
+    wrap.append(row);
+  });
+}
 $('#cart-checkout').addEventListener('click', () => {
   if (!cart.length) return;
-  const first = cart[0];
-  selectProduct(first.id, first.variantId || '');
+  orderCartItems = cart.map(item => ({...item}));
+  const first = orderCartItems[0];
+  productSelect.value = first.id;
+  renderVariantOptions(first.variantId || '');
+  quantityInput.value = String(first.quantity);
+  renderOrderCartItems();
+  invalidateShippingQuote('Daftar produk siap dipesan. Lengkapi data penerima, lalu cek ongkos kirim.');
   openCart(false);
+  $('#pemesanan').scrollIntoView({behavior:'smooth'});
 });
 
 // Close the expanded mobile search when tapping anywhere outside it.
@@ -505,16 +540,28 @@ const shippingCheckButton = $('#check-shipping-rate');
 let quoteRequestId = 0;
 
 function selectedProductAndQuantity() {
+  if (orderCartItems && orderCartItems.length) {
+    const items = orderCartItems.map(item => {
+      const product = products.find(p => p.id === item.id);
+      const variants = product ? (variantsByProduct.get(product.id) || []) : [];
+      const variant = variants.find(v => v.id === item.variantId) || null;
+      const unitPrice = product && (!variants.length || variant) ? Number(variant ? variant.price : product.price) : null;
+      const unitWeight = variant ? Number(variant.weight_grams) : Number(product?.weightGrams || 0);
+      return {product, variant, quantity:Math.max(1,Number(item.quantity)||1), unitPrice, unitWeight, name:item.name};
+    });
+    const valid = items.every(item => item.product && item.unitPrice !== null && Number.isFinite(item.unitWeight) && item.unitWeight > 0);
+    return {items, product:items[0]?.product || null, quantity:items.reduce((sum,item)=>sum+item.quantity,0), variant:items[0]?.variant || null, unitPrice:valid?items[0].unitPrice:null, requiresVariant:false, productTotal:valid?items.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0):null, totalWeight:valid?items.reduce((sum,item)=>sum+item.unitWeight*item.quantity,0):null, isCart:true};
+  }
   const product = products.find(p => p.id === productSelect.value);
   const quantity = Math.max(1, Number(quantityInput.value) || 1);
   const list=product?(variantsByProduct.get(product.id)||[]):[];
   const variant=list.find(v=>v.id===variantSelect.value)||null;
   const unitPrice=product&&(!list.length||variant)?Number(variant?variant.price:product.price):null;
-  return {product,quantity,variant,unitPrice,requiresVariant:list.length>0};
+  const unitWeight=variant?Number(variant.weight_grams):Number(product?.weightGrams||0);
+  return {items:[{product,variant,quantity,unitPrice,unitWeight,name:product?.name||''}],product,quantity,variant,unitPrice,requiresVariant:list.length>0,productTotal:unitPrice===null?null:unitPrice*quantity,totalWeight:unitWeight*quantity,isCart:false};
 }
 function updateOrderSummary() {
-  const {quantity,unitPrice} = selectedProductAndQuantity();
-  const productTotal = unitPrice===null?null:unitPrice*quantity;
+  const {productTotal} = selectedProductAndQuantity();
   const shippingCost = currentShippingRate
     ? Number(currentShippingRate.discounted_cost ?? currentShippingRate.cost)
     : null;
@@ -568,16 +615,15 @@ async function getDestinationSubdistrict() {
 }
 async function fetchShippingQuote() {
   if (quoteInFlight) return;
-  const {product, quantity, variant, unitPrice, requiresVariant} = selectedProductAndQuantity();
+  const {product, quantity, variant, unitPrice, requiresVariant, totalWeight, items, isCart, productTotal} = selectedProductAndQuantity();
   if(requiresVariant&&!variant){resetShippingQuote('Pilih variasi produk terlebih dahulu.');return;}
   const requestId = ++quoteRequestId;
   if (!product) {
     resetShippingQuote();
     return;
   }
-  const shippingWeight = variant ? Number(variant.weight_grams) : Number(product.weightGrams);
-  if (!Number.isFinite(shippingWeight) || shippingWeight < 1) {
-    resetShippingQuote(variant ? 'Berat variasi belum diatur. Silakan hubungi admin.' : 'Berat produk belum diatur. Silakan hubungi admin.');
+  if (!Number.isFinite(totalWeight) || totalWeight < 1) {
+    resetShippingQuote('Berat salah satu produk atau variasinya belum diatur. Silakan hubungi admin.');
     return;
   }
 
@@ -636,8 +682,8 @@ async function fetchShippingQuote() {
           action: 'biteship_rate',
           destination: destinationPoint,
           weight,
-          quantity,
-          item: {name: product.name+(variant?' - '+variant.option_value:''), value: unitPrice},
+          quantity: isCart ? 1 : quantity,
+          item: {name: isCart ? items.map(item => item.name + ' × ' + item.quantity).join(', ') : product.name+(variant?' - '+variant.option_value:''), value: isCart ? productTotal : unitPrice},
           dimensions: {length:20, width:30, height:10}
         })
       });
@@ -743,11 +789,12 @@ $('#order-form').addEventListener('submit', event => {
     $('#form-feedback').textContent = 'Tarif pengiriman belum tersedia. Lengkapi wilayah dan pin tujuan, lalu klik Cek Ongkos Kirim.';
     return;
   }
-  const {product, quantity, variant, unitPrice, requiresVariant} = selectedProductAndQuantity();
+  const {product, quantity, variant, unitPrice, requiresVariant, items, productTotal} = selectedProductAndQuantity();
   if(requiresVariant&&!variant){$('#form-feedback').textContent='Pilih variasi produk terlebih dahulu.';return;}
-  const productTotal = unitPrice * quantity;
+  if(productTotal===null){$('#form-feedback').textContent='Periksa kembali produk, variasi, dan berat produk.';return;}
   const shippingCost = Number(currentShippingRate.discounted_cost ?? currentShippingRate.cost);
-  $('#form-feedback').textContent = 'Rincian sementara: ' + product.name + (variant?' ('+variant.option_value+')':'') + ' × ' + quantity +
+  const orderDescription = items.map(item => item.name + ' × ' + item.quantity).join('; ');
+  $('#form-feedback').textContent = 'Rincian sementara: ' + orderDescription +
     ' · Produk ' + formatPrice(productTotal) + ' · Ongkir ' + (currentShippingRate.service_name || currentShippingRate.courier_name || 'pengiriman') + ' ' + formatPrice(shippingCost) +
     ' · Total ' + formatPrice(productTotal + shippingCost) +
     '. Tahap pengiriman pesanan melalui WhatsApp akan disambungkan berikutnya.';
