@@ -417,7 +417,14 @@ function renderCart() {
 
     const subtotal = document.createElement('strong');
     subtotal.className = 'cart-item-subtotal';
-    subtotal.textContent = formatPrice(pricing.subtotal);
+    const formattedSubtotal = formatPrice(pricing.subtotal);
+    const currency = document.createElement('span');
+    currency.className = 'cart-price-currency';
+    currency.textContent = 'Rp';
+    const amount = document.createElement('span');
+    amount.className = 'cart-price-amount';
+    amount.textContent = formattedSubtotal.replace(/^Rp\\s*/, '');
+    subtotal.append(currency, amount);
 
     const remove = document.createElement('button');
     remove.className = 'cart-remove';
