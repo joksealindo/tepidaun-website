@@ -303,44 +303,74 @@ function renderCart() {
   $('#cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
   const wrap = $('#cart-items');
   wrap.innerHTML = '';
-  if (!cart.length) {
-    wrap.innerHTML = '<p class="cart-empty">Keranjangmu masih kosong.</p>';
-  }
+  if (!cart.length) wrap.innerHTML = '<p class="cart-empty">Keranjangmu masih kosong.</p>';
   let cartTotal = 0;
   cart.forEach(item => {
     const pricing = getCartItemPricing(item);
     cartTotal += pricing.subtotal;
     const line = document.createElement('div');
     line.className = 'cart-line';
+
     const details = document.createElement('div');
     details.className = 'cart-item-details';
     const name = document.createElement('strong');
     name.className = 'cart-item-name';
     name.textContent = pricing.product?.name || item.name;
     details.append(name);
-    if (pricing.variant) {
-      const variant = document.createElement('span');
-      variant.className = 'cart-item-variant';
-      variant.textContent = 'Variasi: ' + pricing.variant.option_value;
-      details.append(variant);
+
+    const variants = variantsByProduct.get(item.id) || [];
+    let variantControl;
+    if (variants.length) {
+      variantControl = document.createElement('select');
+      variantControl.className = 'cart-variant-select';
+      variantControl.setAttribute('aria-label', 'Variasi ' + (pricing.product?.name || item.name));
+      variants.forEach(variant => {
+        const option = document.createElement('option');
+        option.value = variant.id;
+        option.textContent = variant.option_value + (variant.stock != null && Number(variant.stock) <= 0 ? ' (Stok habis)' : '');
+        option.disabled = variant.stock != null && Number(variant.stock) <= 0;
+        variantControl.append(option);
+      });
+      variantControl.value = item.variantId || '';
+      variantControl.addEventListener('change', () => {
+        const nextVariant = variants.find(variant => variant.id === variantControl.value);
+        if (!nextVariant) return;
+        const duplicate = cart.find(other => other !== item && other.id === item.id && other.variantId === nextVariant.id);
+        if (duplicate) {
+          duplicate.quantity += item.quantity;
+          cart.splice(cart.indexOf(item), 1);
+        } else {
+          item.variantId = nextVariant.id;
+          item.key = item.id + ':' + nextVariant.id;
+          item.name = (pricing.product?.name || item.name) + ' — ' + nextVariant.option_value;
+        }
+        renderCart();
+      });
+    } else {
+      variantControl = document.createElement('span');
+      variantControl.className = 'cart-item-variant cart-no-variant';
+      variantControl.textContent = 'Tanpa variasi';
     }
+
     const price = document.createElement('span');
     price.className = 'cart-item-price';
     price.textContent = formatPrice(pricing.unitPrice) + ' / item';
     details.append(price);
+
     const quantity = document.createElement('input');
     quantity.className = 'cart-quantity';
     quantity.type = 'number'; quantity.min = '1'; quantity.step = '1'; quantity.inputMode = 'numeric';
     quantity.setAttribute('aria-label', 'Jumlah ' + item.name);
     quantity.value = String(item.quantity);
     quantity.addEventListener('change', () => {
-      const next = Math.max(1, Math.floor(Number(quantity.value) || 1));
-      item.quantity = next;
+      item.quantity = Math.max(1, Math.floor(Number(quantity.value) || 1));
       renderCart();
     });
+
     const subtotal = document.createElement('strong');
     subtotal.className = 'cart-item-subtotal';
     subtotal.textContent = formatPrice(pricing.subtotal);
+
     const remove = document.createElement('button');
     remove.className = 'cart-remove';
     remove.type = 'button';
@@ -350,7 +380,8 @@ function renderCart() {
       cart.splice(cart.indexOf(item), 1);
       renderCart();
     });
-    line.append(details, quantity, subtotal, remove);
+
+    line.append(details, variantControl, quantity, subtotal, remove);
     wrap.append(line);
   });
   $('#cart-subtotal').textContent = formatPrice(cartTotal);
