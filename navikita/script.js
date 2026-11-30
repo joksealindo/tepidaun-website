@@ -1,26 +1,38 @@
 (() => {
   const hooks = [
-    "Sering bertanya, masih berapa lama sampai puncak?",
-    "Cuma 3 meter keluar jalur, sampai bawah malah beda basecamp.",
-    "Katanya 15 menit lagi sampai puncak, ternyata masih 1 jam perjalanan."
+    [
+      "Sering bertanya,",
+      "Berapa lama lagi",
+      "sampai puncak?"
+    ],
+    [
+      "Cuma 3 meter keluar jalur,",
+      "Eh sampai bawah",
+      "malah beda basecamp"
+    ],
+    [
+      "Katanya 15mnt lg sampai puncak",
+      "Ternyata msh 1 jam",
+      "Perjalanan panjang"
+    ]
   ];
   const heading = document.getElementById("hero-hook");
   let index = 0;
-  const renderHook = text => {
+  const renderHook = lines => {
     if (!heading) return;
-    const comma = text.indexOf(",");
     const first = document.createElement("span");
-    const second = document.createElement("strong");
     first.className = "hook-light";
+    first.textContent = lines[0];
+
+    const second = document.createElement("strong");
     second.className = "hook-bold";
-    if (comma < 0) {
-      second.textContent = text;
-      heading.replaceChildren(second);
-      return;
-    }
-    first.textContent = text.slice(0, comma + 1);
-    second.textContent = text.slice(comma + 1).trim();
-    heading.replaceChildren(first, document.createTextNode(" "), second);
+    second.textContent = lines[1];
+
+    const third = document.createElement("strong");
+    third.className = "hook-bold";
+    third.textContent = lines[2];
+
+    heading.replaceChildren(first, second, third);
   };
   renderHook(hooks[0]);
   if (heading && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
