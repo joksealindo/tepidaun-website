@@ -6,12 +6,29 @@
   ];
   const heading = document.getElementById("hero-hook");
   let index = 0;
+  const renderHook = text => {
+    if (!heading) return;
+    const comma = text.indexOf(",");
+    const first = document.createElement("span");
+    const second = document.createElement("strong");
+    first.className = "hook-light";
+    second.className = "hook-bold";
+    if (comma < 0) {
+      second.textContent = text;
+      heading.replaceChildren(second);
+      return;
+    }
+    first.textContent = text.slice(0, comma + 1);
+    second.textContent = text.slice(comma + 1).trim();
+    heading.replaceChildren(first, document.createTextNode(" "), second);
+  };
+  renderHook(hooks[0]);
   if (heading && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     window.setInterval(() => {
       heading.classList.add("is-changing");
       window.setTimeout(() => {
         index = (index + 1) % hooks.length;
-        heading.textContent = hooks[index];
+        renderHook(hooks[index]);
         heading.classList.remove("is-changing");
       }, 350);
     }, 6500);
