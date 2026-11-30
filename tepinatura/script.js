@@ -170,7 +170,7 @@ function renderProducts(list = products) {
       card.querySelector('.product-title-link').textContent = product.name;
       const formattedPrice = formatPrice(product.price).replace(/^Rp\s*/, '');
       card.querySelector('.product-price').innerHTML = '<span class="price-currency">Rp</span><span class="price-amount">' + formattedPrice + '</span>';
-      card.querySelector('.buy-now').addEventListener('click', () => selectProduct(product.id));
+      card.querySelector('.buy-now').addEventListener('click', () => buyNowProduct(product.id));
       card.querySelector('.add-cart').addEventListener('click', () => {
         const variants = variantsByProduct.get(product.id) || [];
         if (variants.length) openVariantPicker(product.id);
@@ -251,6 +251,22 @@ function selectProduct(id, preferredVariant='') {
   invalidateShippingQuote();
   $('#pemesanan').scrollIntoView({behavior:'smooth'});
 }
+function goToCheckout(items) {
+  if (!Array.isArray(items) || !items.length) return;
+  sessionStorage.setItem('tepidaun_checkout_items', JSON.stringify(items));
+  location.href = 'checkout.html';
+}
+function buyNowProduct(id) {
+  const variants = variantsByProduct.get(id) || [];
+  if (variants.length) {
+    openVariantPicker(id, 'checkout');
+    return;
+  }
+  const product = products.find(item => item.id === id);
+  if (!product) return;
+  goToCheckout([{key:id+':',id,variantId:'',name:product.name,quantity:1,selected:true}]);
+}
+
 function addToCart(id, variantId='') {
   const product = products.find(p => p.id === id);
   if (!product) return;
@@ -264,7 +280,7 @@ function addToCart(id, variantId='') {
   renderCart();
   $('#variant-picker').hidden = true;
 }
-function openVariantPicker(id) {
+function openVariantPicker(id, action='cart') {
   const product = products.find(p => p.id === id);
   const variants = variantsByProduct.get(id) || [];
   if (!product || !variants.length) { addToCart(id); return; }
@@ -272,7 +288,9 @@ function openVariantPicker(id) {
   const options = $('#cart-variant-options');
   options.innerHTML = '';
   picker.dataset.productId = id;
+  picker.dataset.action = action;
   picker.dataset.selectedVariant = '';
+  $('#cart-variant-add').textContent = action === 'checkout' ? 'Lanjut Checkout' : 'Tambah ke Keranjang';
   $('#variant-picker-title').textContent = product.name;
   variants.forEach(variant => {
     const button = document.createElement('button');
@@ -299,7 +317,15 @@ $('#cart-variant-add').addEventListener('click', () => {
   const id = picker.dataset.productId;
   const variantId = picker.dataset.selectedVariant;
   if (!variantId) return;
+  if (picker.dataset.action === 'checkout') {
+    const product = products.find(item => item.id === id);
+    const variant = (variantsByProduct.get(id) || []).find(item => item.id === variantId);
+    if (!product || !variant || (variant.stock != null && Number(variant.stock) <= 0)) return;
+    goToCheckout([{key:id+':'+variantId,id,variantId,name:product.name+' — '+variant.option_value,quantity:1,selected:true}]);
+    return;
+  }
   addToCart(id, variantId);
+  $('#cart-variant-add').textContent = 'Tambah ke Keranjang';
 });
 function getCartItemPricing(item) {
   const product = products.find(p => p.id === item.id);
