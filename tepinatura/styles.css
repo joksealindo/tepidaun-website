@@ -282,3 +282,46 @@ body.cart-open{overflow:hidden}
   .cart-item-subtotal{grid-column:3;grid-row:1;font-size:12px}
   .cart-line .cart-remove{grid-column:3;grid-row:2;justify-self:end;padding:2px 0}
 }
+
+
+/* Keranjang bergaya marketplace: pilihan item, variasi, kuantitas, dan total checkout */
+.cart-select-all{display:flex;align-items:center;gap:12px;padding:5px 2px 15px;font-size:13px;color:#55594c;border-bottom:1px solid #e5e1d9}
+.cart-select-all input,.cart-item-check{width:19px;height:19px;accent-color:#d94b2b;flex:0 0 auto}
+.cart-line{grid-template-columns:22px 86px minmax(150px,1fr) minmax(120px,160px) 104px minmax(100px,auto) auto;gap:14px;align-items:center}
+.cart-item-image{width:86px;height:86px;object-fit:cover;border-radius:9px;background:#eee9e1}
+.cart-item-image[hidden]{display:none}
+.cart-item-details{gap:7px}
+.cart-item-name{font-size:14px;line-height:1.4}
+.cart-variant-select{height:38px;font-size:12px}
+.cart-quantity-control{display:flex;align-items:center;justify-content:center;gap:0;height:36px}
+.cart-quantity-control button{width:32px;height:34px;border:0;background:#f0efec;color:#777;font-size:20px;line-height:1;cursor:pointer}
+.cart-quantity-control button:first-child{border-radius:7px 0 0 7px}
+.cart-quantity-control button:last-child{border-radius:0 7px 7px 0}
+.cart-quantity-control button:disabled{opacity:.35;cursor:default}
+.cart-quantity-control span{min-width:34px;height:34px;display:grid;place-items:center;background:#f7f6f3;font-size:13px}
+.cart-item-subtotal{font-size:15px;color:#e64b2e}
+.cart-line .cart-remove{font-size:11px}
+.cart-footer{background:#f9f5ef}
+.cart-total-row{font-size:14px}
+.cart-total-row strong{font-size:22px;color:#e64b2e}
+.cart-footer .primary-button{font-weight:600}
+@media(max-width:720px){
+ .cart-line{grid-template-columns:22px 78px minmax(0,1fr);gap:10px;padding:17px 0;align-items:start}
+ .cart-item-check{grid-column:1;grid-row:1;align-self:center}
+ .cart-item-image{grid-column:2;grid-row:1;width:78px;height:78px}
+ .cart-item-details{grid-column:3;grid-row:1;min-width:0}
+ .cart-variant-select,.cart-no-variant{grid-column:3;grid-row:2;width:max-content;max-width:100%;margin:0}
+ .cart-quantity-control{grid-column:3;grid-row:3;justify-content:flex-start;margin-top:2px}
+ .cart-item-subtotal{grid-column:2/4;grid-row:4;text-align:right;font-size:16px}
+ .cart-line .cart-remove{grid-column:3;grid-row:4;justify-self:start;padding:3px 0}
+ .cart-item-name{font-size:13px}
+ .cart-item-price{font-size:10px}
+ .cart-footer{position:sticky;bottom:0;margin:0 -18px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -5px 18px #1a26150d}
+ .cart-total-row{margin-bottom:10px}
+ .cart-total-row strong{font-size:20px}
+ .cart-footer .primary-button{min-height:46px}
+}
+@media(min-width:721px){
+ .cart-drawer{width:min(900px,96vw);padding:28px 32px}
+ .cart-line{grid-template-columns:22px 86px minmax(150px,1fr) minmax(120px,160px) 104px minmax(100px,auto) auto}
+}
