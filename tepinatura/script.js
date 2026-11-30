@@ -489,9 +489,10 @@ function renderOrderCartItems() {
   const quantityField = $('.field-quantity');
   if (!orderCartItems || !orderCartItems.length) {
     wrap.hidden = true;
-    productField.hidden = false;
-    variantLabel.hidden = !(variantsByProduct.get(productSelect.value) || []).length;
-    quantityField.hidden = false;
+    const isDedicatedCheckout = document.body.classList.contains('checkout-page');
+    productField.hidden = isDedicatedCheckout;
+    variantLabel.hidden = isDedicatedCheckout || !(variantsByProduct.get(productSelect.value) || []).length;
+    quantityField.hidden = isDedicatedCheckout;
     return;
   }
   wrap.hidden = false;
@@ -931,8 +932,8 @@ shippingSelect.addEventListener('change', () => {
 $('#order-form').addEventListener('submit', event => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
-  if (!data.get('product')) {
-    $('#form-feedback').textContent = 'Silakan pilih produk terlebih dahulu.';
+  if ((!orderCartItems || !orderCartItems.length) && !data.get('product')) {
+    $('#form-feedback').textContent = 'Silakan kembali ke keranjang dan pilih produk terlebih dahulu.';
     return;
   }
   if (!currentShippingRate) {
