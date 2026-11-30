@@ -292,15 +292,42 @@ $('#cart-variant-add').addEventListener('click', () => {
   if (!variantId) { $('#cart-variant-select').focus(); return; }
   addToCart(id, variantId);
 });
+function getCartItemPricing(item) {
+  const product = products.find(p => p.id === item.id);
+  const variants = variantsByProduct.get(item.id) || [];
+  const variant = variants.find(v => v.id === item.variantId) || null;
+  const unitPrice = Number(variant ? variant.price : product?.price || 0);
+  return {product, variant, unitPrice, subtotal:unitPrice * item.quantity};
+}
 function renderCart() {
   $('#cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
   const wrap = $('#cart-items');
   wrap.innerHTML = '';
-  if (!cart.length) wrap.innerHTML = '<p class="cart-empty">Keranjangmu masih kosong.</p>';
+  if (!cart.length) {
+    wrap.innerHTML = '<p class="cart-empty">Keranjangmu masih kosong.</p>';
+  }
+  let cartTotal = 0;
   cart.forEach(item => {
+    const pricing = getCartItemPricing(item);
+    cartTotal += pricing.subtotal;
     const line = document.createElement('div');
     line.className = 'cart-line';
-    const name = document.createElement('span'); name.className = 'cart-item-name'; name.textContent = item.name;
+    const details = document.createElement('div');
+    details.className = 'cart-item-details';
+    const name = document.createElement('strong');
+    name.className = 'cart-item-name';
+    name.textContent = pricing.product?.name || item.name;
+    details.append(name);
+    if (pricing.variant) {
+      const variant = document.createElement('span');
+      variant.className = 'cart-item-variant';
+      variant.textContent = 'Variasi: ' + pricing.variant.option_value;
+      details.append(variant);
+    }
+    const price = document.createElement('span');
+    price.className = 'cart-item-price';
+    price.textContent = formatPrice(pricing.unitPrice) + ' / item';
+    details.append(price);
     const quantity = document.createElement('input');
     quantity.className = 'cart-quantity';
     quantity.type = 'number'; quantity.min = '1'; quantity.step = '1'; quantity.inputMode = 'numeric';
@@ -309,22 +336,36 @@ function renderCart() {
     quantity.addEventListener('change', () => {
       const next = Math.max(1, Math.floor(Number(quantity.value) || 1));
       item.quantity = next;
-      quantity.value = String(next);
-      $('#cart-count').textContent = cart.reduce((sum, cartItem) => sum + cartItem.quantity, 0);
+      renderCart();
     });
-    const remove = document.createElement('button'); remove.textContent = 'Hapus'; remove.addEventListener('click', () => { cart.splice(cart.indexOf(item),1); renderCart(); });
-    line.append(name, quantity, remove); wrap.append(line);
+    const subtotal = document.createElement('strong');
+    subtotal.className = 'cart-item-subtotal';
+    subtotal.textContent = formatPrice(pricing.subtotal);
+    const remove = document.createElement('button');
+    remove.className = 'cart-remove';
+    remove.type = 'button';
+    remove.textContent = 'Hapus';
+    remove.setAttribute('aria-label', 'Hapus ' + item.name);
+    remove.addEventListener('click', () => {
+      cart.splice(cart.indexOf(item), 1);
+      renderCart();
+    });
+    line.append(details, quantity, subtotal, remove);
+    wrap.append(line);
   });
+  $('#cart-subtotal').textContent = formatPrice(cartTotal);
   $('#cart-checkout').disabled = cart.length === 0;
 }
 function openCart(open) {
   $('#cart-drawer').classList.toggle('open', open);
+  document.body.classList.toggle('cart-open', open);
   $('#cart-backdrop').classList.toggle('open', open);
   $('#cart-drawer').setAttribute('aria-hidden', String(!open));
 }
 $('#cart-open').addEventListener('click', () => openCart(true));
 $('#cart-close').addEventListener('click', () => openCart(false));
 $('#cart-backdrop').addEventListener('click', () => openCart(false));
+document.addEventListener('keydown', event => { if (event.key === 'Escape') { openCart(false); $('#variant-picker').hidden = true; } });
 let orderCartItems = null;
 function renderOrderCartItems() {
   const wrap = $('#order-cart-items');
