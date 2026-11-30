@@ -449,3 +449,59 @@ body.cart-open{overflow:hidden}
     line-height:1!important;
   }
 }
+
+
+/* Definitive mobile swipe row sizing: Hapus panel equals the product row */
+@media(max-width:720px){
+  #cart-items .cart-line{
+    height:123px!important;
+    min-height:123px!important;
+    box-sizing:border-box!important;
+    padding:0!important;
+    margin:0!important;
+    position:relative!important;
+    overflow:hidden!important;
+    isolation:isolate!important;
+  }
+  #cart-items .cart-line > .cart-line-content{
+    position:absolute!important;
+    inset:0!important;
+    height:123px!important;
+    min-height:123px!important;
+    box-sizing:border-box!important;
+    z-index:2!important;
+    background:#f9f5ef!important;
+  }
+  #cart-items .cart-line > .cart-swipe-actions{
+    position:absolute!important;
+    top:0!important;
+    right:0!important;
+    bottom:0!important;
+    left:auto!important;
+    width:104px!important;
+    height:123px!important;
+    min-height:123px!important;
+    box-sizing:border-box!important;
+    z-index:1!important;
+    display:block!important;
+    background:#ee4d2d!important;
+  }
+  #cart-items .cart-line > .cart-swipe-actions .cart-remove{
+    position:absolute!important;
+    inset:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:104px!important;
+    height:123px!important;
+    min-height:123px!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:#ee4d2d!important;
+    color:#fff!important;
+    line-height:1!important;
+  }
+}
