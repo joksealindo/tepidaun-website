@@ -449,7 +449,7 @@ function renderCart() {
     currency.textContent = 'Rp';
     const amount = document.createElement('span');
     amount.className = 'cart-price-amount';
-    amount.textContent = formattedSubtotal.replace(/^Rp\\s*/, '');
+    amount.textContent = formattedSubtotal.replace(/^Rp\s*/, '');
     subtotal.append(currency, amount);
 
     const remove = document.createElement('button');
@@ -493,7 +493,8 @@ function renderCart() {
 
   const totalRow = $('.cart-total-row', $('#cart-drawer'));
   if (totalRow) totalRow.querySelector('span').textContent = 'Total (' + selectedCount + ' item)';
-  $('#cart-subtotal').textContent = formatPrice(selectedTotal);
+  const formattedTotal = formatPrice(selectedTotal).replace(/^Rp\s*/, '');
+  $('#cart-subtotal').innerHTML = '<span class="cart-total-currency">Rp</span><span class="cart-total-amount">' + formattedTotal + '</span>';
   $('#cart-checkout').disabled = selectedCount === 0;
   $('#cart-checkout').textContent = 'Checkout';
 }
