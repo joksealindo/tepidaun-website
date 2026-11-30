@@ -668,3 +668,17 @@ body:not(.checkout-page) .order-section{display:none!important}
 .checkout-page .field-product[hidden],
 .checkout-page .field-variant[hidden],
 .checkout-page .field-quantity[hidden]{display:none!important}
+
+/* Payment page */
+.payment-page{background:#f7f7f3;color:#222}
+.payment-shell{max-width:760px;margin:28px auto;padding:34px;background:#fff;border:1px solid #e5e5df;border-radius:20px}
+.payment-back{color:#686b58;text-decoration:none;font-weight:600}
+.payment-title{font-size:32px;font-weight:600;margin:22px 0 8px}
+.payment-card{border:1px solid #e5e5df;border-radius:14px;padding:22px;margin-top:20px}
+.payment-total{font-size:30px;font-weight:700;margin:8px 0}
+.payment-qr{display:block;width:min(100%,420px);height:auto;margin:20px auto;border:1px solid #eee;border-radius:8px}
+.payment-note{color:#a85b42;font-size:14px;line-height:1.6}
+.payment-proof{display:block;width:100%;margin:12px 0}
+.payment-action{background:#353b2b;color:#fff;border:0;border-radius:9px;padding:13px 20px;font-weight:600;cursor:pointer}
+.payment-action:disabled{opacity:.55;cursor:wait}
+@media(max-width:640px){.payment-shell{margin:12px;padding:22px 18px;border-radius:14px}.payment-title{font-size:27px}}
