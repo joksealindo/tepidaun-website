@@ -4,13 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Pembayaran | Tepidaun</title>
-  <link rel="stylesheet" href="styles.css?v=20261130-19">
+  <link rel="stylesheet" href="styles.css?v=20261130-21">
 </head>
 <body class="payment-page">
   <main class="payment-shell">
     <a class="payment-back" href="index.html">← Kembali ke Tepinatura</a>
     <h1 class="payment-title">Pembayaran</h1>
     <p>Selesaikan pembayaran pesanan Tepinatura melalui QRIS berikut.</p>
+    <section class="payment-card" id="recover-order">
+      <h2>Lanjutkan Pembayaran</h2>
+      <p>Jika Anda menutup halaman atau berganti perangkat, masukkan nomor pesanan untuk membuka kembali pembayaran.</p>
+      <label for="lookup-order-number">Nomor pesanan</label>
+      <input class="payment-proof" id="lookup-order-number" type="text" placeholder="TPD-YYYYMMDD-XXXXXXXX" autocomplete="off" maxlength="22">
+      <button class="payment-action" id="lookup-order-button" type="button">Cari Pesanan</button>
+      <p id="lookup-order-feedback" role="status" aria-live="polite"></p>
+    </section>
     <section class="payment-card">
       <p>Nomor pesanan</p><strong id="payment-order-number">—</strong>
       <p style="margin-top:20px">Total yang harus dibayar</p>
@@ -31,15 +39,69 @@
   </main>
   <script>
   const fmt = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+  const SUPABASE_URL = 'https://woiwusrwbrsrabswjxal.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE';
   let order = null;
   try { order = JSON.parse(sessionStorage.getItem('tepidaun_payment_order') || 'null'); } catch(e) {}
   const feedback = document.getElementById('payment-feedback');
-  if (!order || !order.id || !order.number || !Number.isFinite(Number(order.total))) {
-    document.querySelector('.payment-shell').innerHTML = '<a class="payment-back" href="index.html">← Kembali ke Tepinatura</a><h1 class="payment-title">Pesanan tidak ditemukan</h1><p>Silakan kembali ke keranjang dan ulangi proses checkout.</p>';
-  } else {
+  const recoverSection = document.getElementById('recover-order');
+  const paymentCards = [...document.querySelectorAll('.payment-card:not(#recover-order)')];
+  const paymentNote = document.querySelector('.payment-shell > .payment-note');
+
+  function showOrder(foundOrder) {
+    order = foundOrder;
+    sessionStorage.setItem('tepidaun_payment_order', JSON.stringify({
+      id: order.id, number: order.number, total: Number(order.total), createdAt: new Date().toISOString()
+    }));
     document.getElementById('payment-order-number').textContent = order.number;
     document.getElementById('payment-total').textContent = fmt(Number(order.total));
+    recoverSection.hidden = true;
+    paymentCards.forEach(card => card.hidden = false);
+    if (order.expired) {
+      feedback.textContent = 'Batas pembayaran pesanan telah berakhir. Silakan hubungi admin Tepidaun.';
+      document.getElementById('submit-proof').disabled = true;
+    } else if (['paid','completed','shipped'].includes(order.order_status) || order.payment_status === 'paid') {
+      feedback.textContent = 'Pesanan ini sudah tercatat lunas.';
+      document.getElementById('submit-proof').disabled = true;
+    } else if (order.payment_row_status === 'proof_submitted' || order.payment_status === 'proof_submitted') {
+      feedback.textContent = 'Bukti pembayaran sebelumnya sudah dikirim dan sedang menunggu verifikasi admin.';
+    }
   }
+
+  if (order && order.id && order.number && Number.isFinite(Number(order.total))) {
+    showOrder(order);
+  } else {
+    order = null;
+    paymentCards.forEach(card => card.hidden = true);
+    if (paymentNote) paymentNote.hidden = true;
+  }
+
+  document.getElementById('lookup-order-button').addEventListener('click', async () => {
+    const input = document.getElementById('lookup-order-number');
+    const lookupFeedback = document.getElementById('lookup-order-feedback');
+    const orderNumber = input.value.trim().toUpperCase();
+    if (!orderNumber) { lookupFeedback.textContent = 'Masukkan nomor pesanan terlebih dahulu.'; return; }
+    const button = document.getElementById('lookup-order-button');
+    button.disabled = true;
+    button.textContent = 'Mencari pesanan…';
+    lookupFeedback.textContent = 'Memeriksa nomor pesanan…';
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/lookup-order', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
+        body: JSON.stringify({order_number:orderNumber})
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success || !result.order) throw new Error(result.error || 'Pesanan tidak dapat ditemukan.');
+      showOrder(result.order);
+    } catch(error) {
+      lookupFeedback.textContent = error.message || 'Terjadi kesalahan saat mencari pesanan.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Cari Pesanan';
+    }
+  });
+
   document.getElementById('submit-proof').addEventListener('click', async () => {
     const file = document.getElementById('proof-file').files[0];
     if (!order) return;
@@ -55,9 +117,9 @@
         reader.onload = () => resolve(String(reader.result).split(',')[1]);
         reader.onerror = reject; reader.readAsDataURL(file);
       });
-      const response = await fetch('https://woiwusrwbrsrabswjxal.supabase.co/functions/v1/submit-payment-proof', {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/submit-payment-proof', {
         method:'POST',
-        headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE'},
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
         body:JSON.stringify({order_id:order.id,order_number:order.number,file_name:file.name,content_type:file.type,file_base64:base64})
       });
       const result = await response.json();
