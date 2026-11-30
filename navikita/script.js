@@ -13,7 +13,7 @@
     [
       "Katanya 15 mnt lg sampai puncak",
       "Udah jalan 1 jam",
-      "dan masih belum nyampai"
+      "& masih blm nyampai"
     ]
   ];
   const heading = document.getElementById("hero-hook");
