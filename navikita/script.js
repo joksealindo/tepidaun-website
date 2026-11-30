@@ -66,7 +66,7 @@
         y: rand(height * (mobile ? 0.42 : 0.34), height * 1.02),
         r: rand(0.55, 1.45),
         alpha: 0,
-        target: rand(0.12, 0.34),
+        target: rand(0.30, 0.55),
         vx: rand(-5, 5),
         vy: rand(-3.5, 2),
         phase: rand(0, Math.PI * 2),
