@@ -23,7 +23,7 @@ body{margin:0;color:var(--ink);background:#fff;font-family:Arial,Helvetica,sans-
 .hook-wrap{max-width:620px}
 .hero h1{font-family:"Arial Black",Arial,Helvetica,sans-serif;font-size:clamp(38px,5vw,70px);line-height:1.04;letter-spacing:-2.6px;font-weight:900;margin:0;color:#14251c;text-wrap:balance;max-width:650px}
 .phone-wrap{height:530px;display:flex;justify-content:center;align-items:center;position:relative;z-index:1}
-.phone-screen{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 16px 28px rgba(25,28,20,.10));}
+.phone-screen{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;filter:none;}
 .benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1240px;margin:0 auto;padding:38px 30px 34px}
 .benefit{display:flex;align-items:flex-start;gap:15px;padding:8px 24px;border-right:1px solid #dedbd5}
 .benefit:last-child{border-right:0}
