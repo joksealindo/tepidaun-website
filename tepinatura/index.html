@@ -71,6 +71,7 @@
     <section class="order-section" id="pemesanan">
       <div class="order-intro"><h2>Mulai pesananmu.</h2><p>Silahkan lengkapi form pemesanan, lalu kami akan menghubungi utk konfirmasi pesanan &amp; pengiriman</p></div>
       <form id="order-form" class="order-form">
+        <div id="order-cart-items" class="order-cart-items" hidden aria-live="polite"></div>
         <div class="form-grid">
           <label>Nama penerima<input name="name" required placeholder="Nama lengkap"></label>
           <label>Nomor WhatsApp<input name="phone" required inputmode="tel" placeholder="08xxxxxxxxxx"></label>
@@ -120,6 +121,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=20261130-2"></script>
+  <script src="script.js?v=20261130-3"></script>
 </body>
 </html>
