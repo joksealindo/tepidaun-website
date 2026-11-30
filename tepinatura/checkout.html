@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tepinatura — produk alami dan ramah lingkungan dari Tepidaun.">
+  <meta name="theme-color" content="#f7f7f3">
+  <title>Checkout — Tepidaun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261130-16">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body class="checkout-page">
+  <header class="shop-header">
+    <a class="brand" href="../" aria-label="Kembali ke Tepidaun"><img src="../assets/logo/logo-tepidaun.png" alt="Tepidaun"></a>
+    <a class="shop-name" href="./">CHECKOUT</a>
+    <div class="header-tools">
+      <form class="search" id="search-form" role="search">
+        <input id="search-input" type="search" placeholder="Cari produk..." aria-label="Cari produk">
+        <button type="submit" aria-label="Cari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.2 4.2"></path></svg></button>
+      </form>
+      <button class="icon-button cart-button" id="cart-open" aria-label="Buka keranjang"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"></path><circle cx="9.5" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg><span class="cart-count" id="cart-count">0</span></button>
+      <button class="menu-button" id="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+    <nav class="menu-panel" id="menu-panel">
+      <a href="../">Beranda Tepidaun</a><a href="#kategori">Kategori Produk</a><a href="#pemesanan">Cara Pemesanan</a><a href="#kontak">Kontak</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Produk unggulan Tepinatura">
+      <div class="hero-track" id="hero-track">
+        <article class="hero-slide active">
+          <img src="../assets/tepinatura/hero-1.jpg" alt="Kopi Temanggung Tepinatura" class="hero-image">
+          <div class="hero-shade"></div>
+          <div class="hero-copy"><h1>Kebaikan alam,<br>lebih dekat.</h1><p>Produk pilihan yg berangkat dr alam sekitar</p><a href="#kategori" class="hero-product-link">Lihat Produk</a></div>
+        </article>
+        <article class="hero-slide hero-slide-alt">
+          <img src="../assets/tepinatura/hero-2.jpg" alt="Kompos organik Tepinatura" class="hero-image">
+          <div class="hero-shade"></div>
+          <div class="hero-copy"><h2>Kenali rasa dan potensi lokal.</h2><p>Produk alam pilihan dari lingkungan sekitar.</p><a href="#kategori" class="hero-product-link">Lihat Produk</a></div>
+        </article>
+        <article class="hero-slide hero-slide-green">
+          <img src="../assets/tepinatura/hero-3.jpg" alt="Benih Ketapang Kencana Tepinatura" class="hero-image">
+          <div class="hero-shade"></div>
+          <div class="hero-copy"><h2>Rawatlah Bumi,<br>mulai dari rumah.</h2><p>Yuk rawat dan tanam lingkungan sekitarmu</p><a href="#kategori" class="hero-product-link">Lihat Produk</a></div>
+        </article>
+      </div>
+      <div class="hero-controls"><div class="hero-dots" id="hero-dots"><button class="active" aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button></div></div>
+    </section>
+
+    <section class="category" id="hasil-alam" data-category="Hasil Alam">
+      <div class="category-heading"><h2>Hasil Alam</h2><a href="#hasil-alam">Jelajahi <span>›</span></a></div>
+      <div class="product-rail" data-rail="Hasil Alam"><div class="empty-state"><span class="empty-symbol">✳</span><p>Produk hasil alam akan hadir di sini.</p></div></div>
+    </section>
+    <section class="category" id="kebutuhan-tanam" data-category="Kebutuhan Tanam">
+      <div class="category-heading"><h2>Kebutuhan Tanam</h2><a href="#kebutuhan-tanam">Jelajahi <span>›</span></a></div>
+      <div class="product-rail" data-rail="Kebutuhan Tanam"><div class="empty-state"><span class="empty-symbol">⌁</span><p>Perlengkapan dan kebutuhan tanam akan hadir di sini.</p></div></div>
+    </section>
+    <section class="category" id="tanaman" data-category="Tanaman">
+      <div class="category-heading"><h2>Tanaman</h2><a href="#tanaman">Jelajahi <span>›</span></a></div>
+      <div class="product-rail" data-rail="Tanaman"><div class="empty-state"><span class="empty-symbol">♧</span><p>Pilihan tanaman akan hadir di sini.</p></div></div>
+    </section>
+    <section class="category" id="produk-pilihan" data-category="Produk Pilihan">
+      <div class="category-heading"><h2>Produk Pilihan</h2><a href="#produk-pilihan">Jelajahi <span>›</span></a></div>
+      <div class="product-rail" data-rail="Produk Pilihan"><div class="empty-state"><span class="empty-symbol">✧</span><p>Produk pilihan Tepinatura akan hadir di sini.</p></div></div>
+    </section>
+
+    <section class="order-section" id="pemesanan">
+      <a class="checkout-back" href="./">← Kembali ke Tepinatura</a><div class="order-intro"><h2>Checkout</h2><p>Periksa produk pesanan, lengkapi data penerima, dan pilih layanan pengiriman.</p></div>
+      <form id="order-form" class="order-form">
+        <div id="order-cart-items" class="order-cart-items" hidden aria-live="polite"></div>
+        <div class="form-grid">
+          <label>Nama penerima<input name="name" required placeholder="Nama lengkap"></label>
+          <label>Nomor WhatsApp<input name="phone" required inputmode="tel" placeholder="08xxxxxxxxxx"></label>
+          <label class="field-product">Produk yang dipesan<select name="product" id="order-product" required><option value="">Pilih produk</option></select></label>
+          <label class="field-variant" id="order-variant-field" hidden>Variasi<select name="variant" id="order-variant" disabled><option value="">Pilih variasi</option></select></label>
+          <label class="field-quantity">Jumlah<input name="quantity" type="number" min="1" value="1" required></label>
+          <label class="field-province">Provinsi<select name="province" id="province" required><option value="">Pilih provinsi</option></select></label>
+          <label class="field-city">Kabupaten / Kota<select name="city" id="city" required disabled><option value="">Pilih kabupaten/kota</option></select></label>
+          <label class="field-district">Kecamatan<select name="district" id="district" required disabled><option value="">Pilih kecamatan</option></select></label>
+          <label class="wide">Alamat lengkap<input name="address" required placeholder="Nama jalan, nomor rumah, RT/RW, patokan"></label>
+          <div class="wide destination-map-field">
+            <div class="map-instruction-row"><p class="map-help">Jika GRAB, hrs tentukan PIN</p><button type="button" id="use-current-location">Pakai Lokasi Saya</button></div>
+            <div id="destination-map" role="application" aria-label="Peta untuk memilih lokasi penerima"></div>
+            <div class="map-location-row"><span id="destination-coordinates">Belum memilih titik lokasi</span></div>
+            <input type="hidden" name="destination_latitude" id="destination-latitude">
+            <input type="hidden" name="destination_longitude" id="destination-longitude">
+          </div>
+        </div>
+        <div class="shipping-check-row"><button type="button" id="check-shipping-rate" class="primary-button">Cek Ongkos Kirim</button><label class="shipping-select-label"><select name="shipping" aria-label="Layanan pengiriman" required disabled><option value="">Klik Cek Ongkos Kirim</option></select></label></div>
+        <div class="order-summary" aria-live="polite">
+          <div><span>Harga produk</span><strong id="summary-product-price">—</strong></div>
+          <div><span>Ongkir</span><strong id="summary-shipping">Belum tersedia</strong></div>
+          <div class="summary-total"><span>Total</span><strong id="summary-total">Menunggu ongkir</strong></div>
+        </div>
+        <p class="form-note">Berat paket dihitung dari berat produk dan jumlah pesanan. Tarif dari SPX dan layanan ekspedisi lain baru diminta setelah tombol Cek Ongkos Kirim ditekan.</p>
+        <button type="submit" class="primary-button">Kirim detail pesanan</button>
+        <p class="form-feedback" id="form-feedback" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer id="kontak" class="site-footer"><img src="../assets/logo/logo-tepidaun.png" alt="Logo Tepidaun"><p>IDEAS FOR A BETTER TOMORROW</p><small>© <span id="year"></span> Tepidaun. Semua hak dilindungi.</small></footer>
+
+  <div class="cart-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Keranjang belanja" aria-hidden="true">
+    <div class="drawer-heading"><h2>Keranjang</h2><button id="cart-close" aria-label="Tutup keranjang">×</button></div>
+    <div id="cart-items" class="cart-items"><p class="cart-empty">Keranjangmu masih kosong.</p></div>
+    <div class="cart-footer"><div class="cart-total-row"><span>Subtotal</span><strong id="cart-subtotal">Rp0</strong></div><button id="cart-checkout" class="primary-button" disabled>Checkout</button></div>
+  </aside>
+  <div class="variant-picker-backdrop" id="variant-picker" hidden role="dialog" aria-modal="true" aria-labelledby="variant-picker-title">
+    <div class="variant-picker-panel">
+      <div class="variant-picker-heading"><h2 id="variant-picker-title">Pilih Variasi</h2><button type="button" id="cart-variant-cancel" aria-label="Tutup">×</button></div>
+      <p class="variant-picker-label">Pilih variasi produk</p>
+      <div class="variant-options" id="cart-variant-options"></div>
+      <div class="variant-picker-actions"><button type="button" class="secondary-button" id="variant-picker-cancel-button">Batal</button><button type="button" class="primary-button" id="cart-variant-add" disabled>Tambah ke Keranjang</button></div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js?v=20261130-10"></script>
+</body>
+</html>
