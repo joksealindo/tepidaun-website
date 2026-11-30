@@ -70,8 +70,8 @@
       el.textContent = name;
       el.style.left = randName(mobile ? 5 : 7, mobile ? 88 : 88) + "%";
       el.style.top = randName(mobile ? 17 : 12, mobile ? 88 : 86) + "%";
-      el.style.fontSize = randName(15, 25) + "px";
-      el.style.setProperty("--name-opacity", randName(0.30, 0.60).toFixed(2));
+      el.style.fontSize = randName(10, 15) + "px";
+      el.style.setProperty("--name-opacity", randName(0.20, 0.40).toFixed(2));
       if (mountainNames.length === 0) mountainNames.push(
         "SUMBING", "SINDORO", "PRAU", "SLAMET", "MERBABU",
         "MERAPI", "SEMERU", "RINJANI", "CIREMAI", "GEDE",
