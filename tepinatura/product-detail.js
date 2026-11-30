@@ -89,9 +89,11 @@ $('#detail-name').textContent=p.name;$('#detail-description').textContent=p.desc
 }
 $('#detail-buy').addEventListener('click',()=>{
  if(variants.length&&!selected){alert('Silakan pilih variasi terlebih dahulu.');return}
- const url=new URL('./',location.href);url.hash='pemesanan';url.searchParams.set('product',product.id);
- if(selected)url.searchParams.set('variant',selected.id);
- location.href=url.toString();
+ if(selected&&selected.stock!=null&&Number(selected.stock)<=0){alert('Variasi ini sedang habis. Silakan pilih variasi lain.');return}
+ if(!selected&&product.stock!=null&&Number(product.stock)<=0){alert('Produk ini sedang habis.');return}
+ const item={key:product.id+':'+(selected?.id||''),id:product.id,variantId:selected?.id||'',name:product.name+(selected?' — '+selected.option_value:''),quantity:1,selected:true};
+ sessionStorage.setItem('tepidaun_checkout_items',JSON.stringify([item]));
+ location.href='checkout.html';
 });
 $('#year').textContent=new Date().getFullYear();
 $('#detail-back-button').addEventListener('click',()=>{
