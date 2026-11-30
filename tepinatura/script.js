@@ -13,7 +13,7 @@ menuToggle.addEventListener('click', () => {
   const open = menuPanel.classList.toggle('open');
   menuToggle.setAttribute('aria-expanded', String(open));
 });
-$('#menu-panel a').forEach(link => link.addEventListener('click', event => {
+Array.from(menuPanel.querySelectorAll('a')).forEach(link => link.addEventListener('click', event => {
   closeMenu();
   const href = link.getAttribute('href') || '';
   if (href.startsWith('#')) {
