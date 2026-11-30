@@ -658,3 +658,7 @@ body.cart-open{overflow:hidden}
   .checkout-page .shipping-check-row{grid-template-columns:1fr}
   .checkout-page .order-summary{padding:14px}
 }
+
+
+/* Halaman katalog: form pemesanan sudah dipindahkan ke checkout terpisah */
+body:not(.checkout-page) .order-section{display:none!important}
