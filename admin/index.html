@@ -46,7 +46,8 @@
       <p class="eyebrow">ADMINISTRATOR</p>
       <nav class="side-nav" aria-label="Navigasi dashboard">
         <button class="nav-item active" data-view="overview"><span>⌂</span> Ringkasan</button>
-        <button class="nav-item" data-view="tepinatura"><span>✳</span> Tepinatura</button>
+        <button class="nav-item" data-view="tepinatura"><span>✳</span> Tepinatura · Produk</button>
+        <button class="nav-item" data-view="payments"><span>▣</span> Verifikasi Pembayaran</button>
       </nav>
       <div class="sidebar-bottom">
         <span id="signed-in-email" class="signed-email"></span>
@@ -94,6 +95,13 @@
         </div>
         <div id="product-list" class="product-list"><div class="loading">Memuat produk…</div></div>
       </section>
+
+      <section id="view-payments" class="view" hidden>
+        <div class="section-intro"><div><p class="eyebrow">TEPINATURA / TRANSAKSI</p><h2>Verifikasi pembayaran.</h2><p class="muted">Periksa bukti transfer dan cocokkan dengan transaksi yang masuk sebelum menerima pembayaran.</p></div><button id="refresh-payments" class="button primary">↻ Perbarui</button></div>
+        <div class="stats-row"><div class="stat-card"><span>Menunggu verifikasi</span><strong id="payment-pending-count">0</strong></div></div>
+        <div id="payment-list" class="product-list"><div class="loading">Memuat pesanan…</div></div>
+        <p id="payment-message" class="message" role="status"></p>
+      </section>
     </section>
   </div>
 
@@ -127,7 +135,15 @@
       <div class="dialog-actions"><button type="button" id="cancel-dialog" class="button subtle">Batal</button><button id="save-product" type="submit" class="button primary">Simpan produk</button></div>
     </form>
   </dialog>
+
+  <dialog id="payment-dialog" class="product-dialog payment-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">PEMERIKSAAN TRANSAKSI</p><h2 id="payment-dialog-title">Detail pembayaran</h2></div><button type="button" id="close-payment-dialog" class="close-button" aria-label="Tutup">×</button></div>
+    <div id="payment-detail"></div>
+    <label class="full payment-note-label">Catatan admin (opsional)<textarea id="payment-admin-note" rows="3" maxlength="500" placeholder="Alasan penolakan atau catatan verifikasi"></textarea></label>
+    <p id="payment-action-message" class="message" role="status"></p>
+    <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
+  </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261129-10"></script>
+  <script src="admin.js?v=20261130-11"></script>
 </body>
 </html>
