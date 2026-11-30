@@ -7,7 +7,7 @@ const money=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",ma
 const slugify=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 function showLogin(message=""){$("#login-screen").hidden=false;$("#app-screen").hidden=true;$("#login-message").textContent=message}
-function showApp(){ $("#login-screen").hidden=true;$("#app-screen").hidden=false;$("#signed-in-email").textContent="Mode sementara · tanpa login";$("#logout-button").hidden=true; }
+function showApp(){ $("#login-screen").hidden=true;$("#app-screen").hidden=false;$("#signed-in-email").textContent=state.user?.email||"";$("#logout-button").hidden=false; }
 async function verifyAdmin(session){
  if(!session?.user) return false;
  const {data:{user},error}=await client.auth.getUser();
@@ -24,11 +24,12 @@ async function boot(){
  const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
  const recoveryFromLink=hashParams.get("type")==="recovery";
  if(recoveryFromLink) showRecovery("Tautan pemulihan terdeteksi. Silakan buat password baru.");
- const {error}=await client.auth.getSession();
+ const {data:{session},error}=await client.auth.getSession();
  if(recoveryFromLink){
   if(error) $("#recovery-message").textContent="Sesi pemulihan tidak dapat dibaca. Minta tautan reset password yang baru.";
   return;
  }
+ if(!session || !await verifyAdmin(session)){ if(session) await client.auth.signOut(); showLogin(); return; }
  showApp();
  await loadCatalog();
 }
@@ -70,6 +71,7 @@ function openView(name){
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  $("#page-title").textContent=name==="overview"?"Ringkasan":"Tepinatura";
  if(name==="tepinatura")renderProducts();
+ if(name==="payments")loadPaymentOrders();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.open)));
@@ -316,3 +318,45 @@ $("#forgot-password").addEventListener("click",async()=>{
  button.disabled=false;button.textContent="Lupa password?";
  $("#login-message").textContent=error?"Tautan belum terkirim: "+error.message:"Tautan reset password dikirim. Buka email dan klik tautannya tanpa mengubah URL.";
 });
+
+
+// Verifikasi pembayaran Tepinatura
+let paymentOrders=[];
+let selectedPaymentOrder=null;
+function paymentDate(v){return v?new Date(v).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"—"}
+async function callPaymentAdmin(name,body){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session)throw new Error("Sesi admin berakhir. Silakan masuk kembali.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/"+name,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:body?JSON.stringify(body):undefined});
+ const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"Permintaan gagal.");return result;
+}
+async function loadPaymentOrders(){
+ const box=$("#payment-list");if(!box)return;box.innerHTML='<div class="loading">Memuat pesanan…</div>';$("#payment-message").textContent="";$("#refresh-payments").disabled=true;
+ try{
+  const result=await callPaymentAdmin("admin-orders");paymentOrders=result.orders||[];$("#payment-pending-count").textContent=paymentOrders.length;
+  box.innerHTML=paymentOrders.length?paymentOrders.map(o=>'<article class="product-row payment-order-row"><div><div class="product-name">'+escapeHtml(o.order_number)+'</div><div class="product-meta">'+escapeHtml(o.customer_name)+' · '+escapeHtml(o.customer_phone)+'<br>'+escapeHtml(o.regency_name||"")+', '+escapeHtml(o.province_name||"")+' · '+paymentDate(o.created_at)+'</div></div><div class="product-price">'+money(o.total_amount)+'</div><span class="status">Menunggu</span><div class="row-actions"><button class="small-button" data-review-payment="'+o.id+'">Periksa bukti</button></div></article>').join(""):'<div class="empty-list">Tidak ada pembayaran yang menunggu verifikasi.</div>';
+ }catch(e){box.innerHTML='<div class="empty-list">Daftar pembayaran belum dapat dimuat.</div>';$("#payment-message").textContent=e.message;}
+ finally{$("#refresh-payments").disabled=false;}
+}
+function reviewPayment(id){
+ selectedPaymentOrder=paymentOrders.find(o=>o.id===id);if(!selectedPaymentOrder)return;const o=selectedPaymentOrder,p=o.payment||{};
+ $("#payment-dialog-title").textContent=o.order_number;$("#payment-admin-note").value="";$("#payment-action-message").textContent="";
+ const items=(o.order_items||[]).map(i=>'<tr><td>'+escapeHtml(i.product_name)+(i.variant_name?'<br>'+escapeHtml(i.variant_name):'')+'</td><td>'+i.quantity+'</td><td>'+money(i.line_total)+'</td></tr>').join("");
+ const proof=p.proof_url?(p.proof_url.toLowerCase().includes(".pdf")?'<a href="'+escapeHtml(p.proof_url)+'" target="_blank" rel="noopener">Buka bukti pembayaran (PDF)</a>':'<a href="'+escapeHtml(p.proof_url)+'" target="_blank" rel="noopener"><img class="payment-proof-image" src="'+escapeHtml(p.proof_url)+'" alt="Bukti pembayaran"></a>'):'<p class="muted">File bukti tidak tersedia.</p>';
+ $("#payment-detail").innerHTML='<div class="payment-detail-grid"><div><small>PELANGGAN</small><strong>'+escapeHtml(o.customer_name)+'<br>'+escapeHtml(o.customer_phone)+'</strong></div><div><small>TOTAL TAGIHAN</small><strong>'+money(o.total_amount)+'</strong></div><div><small>ALAMAT</small><strong>'+escapeHtml(o.full_address)+'<br>'+escapeHtml(o.district_name)+', '+escapeHtml(o.regency_name)+', '+escapeHtml(o.province_name)+'</strong></div><div><small>PENGIRIMAN</small><strong>'+escapeHtml(o.courier_name)+' · '+escapeHtml(o.shipping_service_name)+'</strong></div></div><table class="payment-items-table"><thead><tr><th>Produk</th><th>Qty</th><th>Total</th></tr></thead><tbody>'+items+'</tbody></table><div class="payment-proof-wrap"><small>BUKTI DIUNGGAH · '+paymentDate(p.proof_uploaded_at)+'</small>'+proof+'</div>';
+ $("#payment-dialog").showModal();
+}
+async function decidePayment(decision){
+ if(!selectedPaymentOrder)return;
+ const confirmText=decision==="approve"?"Pastikan dana benar-benar masuk ke rekening/merchant sebelum menerima pembayaran. Lanjutkan?":"Tolak bukti ini? Pelanggan dapat mengunggah ulang bukti pembayaran.";
+ if(!confirm(confirmText))return;
+ $("#approve-payment").disabled=true;$("#reject-payment").disabled=true;$("#payment-action-message").textContent="Menyimpan keputusan…";
+ try{const r=await callPaymentAdmin("admin-payment-action",{order_id:selectedPaymentOrder.id,decision,note:$("#payment-admin-note").value.trim()});$("#payment-action-message").textContent=r.message;await loadPaymentOrders();setTimeout(()=>$("#payment-dialog").close(),650);}
+ catch(e){$("#payment-action-message").textContent=e.message;}
+ finally{$("#approve-payment").disabled=false;$("#reject-payment").disabled=false;}
+}
+$("#refresh-payments")?.addEventListener("click",loadPaymentOrders);
+$("#payment-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-review-payment]");if(b)reviewPayment(b.dataset.reviewPayment);});
+$("#close-payment-dialog")?.addEventListener("click",()=>$("#payment-dialog").close());
+$("#approve-payment")?.addEventListener("click",()=>decidePayment("approve"));
+$("#reject-payment")?.addEventListener("click",()=>decidePayment("reject"));
