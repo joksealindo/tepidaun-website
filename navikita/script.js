@@ -66,7 +66,7 @@
         y: rand(height * (mobile ? 0.42 : 0.34), height * 1.02),
         r: rand(0.5, 1),
         alpha: 0,
-        target: rand(0.30, 0.55),
+        target: rand(0.40, 0.70),
         vx: rand(-5, 5),
         vy: rand(-3.5, 2),
         phase: rand(0, Math.PI * 2),
@@ -82,7 +82,7 @@
       dustCanvas.width = Math.round(width * dpr);
       dustCanvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = mobileQuery.matches ? 48 : 96;
+      const count = mobileQuery.matches ? 72 : 96;
       particles = Array.from({ length: count }, makeParticle);
     };
     const drawDust = time => {
