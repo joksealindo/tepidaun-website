@@ -224,3 +224,43 @@
 .order-cart-line{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--ink)}
 .order-cart-line span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .order-cart-line span:last-child{white-space:nowrap}
+
+
+/* Keranjang Tepinatura: panel desktop dan tampilan penuh di mobile */
+.cart-drawer{width:min(620px,94vw);padding:28px 30px;background:#f9f5ef;box-shadow:-12px 0 38px #1a26151c}
+.drawer-heading{flex:0 0 auto;padding-bottom:18px}
+.drawer-heading h2{font-size:22px;font-weight:600}
+.cart-items{min-height:0;padding:10px 0 18px}
+.cart-line{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(100px,auto) auto;align-items:center;gap:14px;padding:17px 0}
+.cart-item-details{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cart-item-name{font-size:13px;font-weight:600;color:#1c1b17;white-space:normal}
+.cart-item-variant,.cart-item-price{font-size:11px;color:#77776d}
+.cart-quantity{width:58px;height:36px;flex:0 0 58px;border:1px solid #d5d4ca;border-radius:6px;background:#fff;text-align:center;font-size:13px}
+.cart-item-subtotal{font-size:12px;text-align:right;white-space:nowrap;color:#1c1b17}
+.cart-line .cart-remove{font-size:11px;padding:7px 0}
+.cart-footer{flex:0 0 auto;border-top:1px solid #d5d4ca;padding-top:17px}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;font-size:13px;color:#55594c}
+.cart-total-row strong{font-size:18px;color:#1c1b17}
+.cart-footer .primary-button{width:100%;min-height:48px}
+.cart-empty{padding:25px 0;text-align:center}
+body.cart-open{overflow:hidden}
+@media(max-width:720px){
+ .cart-drawer{inset:0;width:100%;max-width:none;height:100dvh;min-height:100%;padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));border-radius:0;transform:translateY(102%);transition:transform .28s ease}
+ .cart-drawer.open{transform:translateY(0)}
+ .drawer-heading{padding-bottom:15px}
+ .drawer-heading h2{font-size:21px}
+ .cart-items{padding:7px 0 14px}
+ .cart-line{grid-template-columns:minmax(0,1fr) 54px auto;gap:9px;padding:15px 0}
+ .cart-item-details{grid-column:1;grid-row:1}
+ .cart-quantity{grid-column:2;grid-row:1;width:50px;height:34px}
+ .cart-item-subtotal{grid-column:3;grid-row:1;font-size:12px}
+ .cart-line .cart-remove{grid-column:3;grid-row:2;justify-self:end;padding:2px 0}
+ .cart-item-name{font-size:13px}
+ .cart-item-variant,.cart-item-price{font-size:10px}
+ .cart-total-row strong{font-size:18px}
+ .cart-footer{padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(min-width:721px){
+ .cart-drawer{border-radius:0}
+ .cart-backdrop{backdrop-filter:blur(1.5px)}
+}
