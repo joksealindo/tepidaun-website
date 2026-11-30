@@ -1029,7 +1029,7 @@ $('#order-form').addEventListener('submit', async event => {
   } catch (error) {
     feedback.textContent = error.message || 'Terjadi kesalahan. Silakan coba kembali.';
     submitButton.disabled = false;
-    submitButton.textContent = 'Buat Pesanan & Lanjut Pembayaran';
+    submitButton.textContent = 'Kirim detail pesanan';
   }
 });
 renderProducts();
