@@ -312,7 +312,7 @@ body.cart-open{overflow:hidden}
  .cart-item-details{grid-column:3;grid-row:1;min-width:0}
  .cart-variant-select,.cart-no-variant{grid-column:3;grid-row:2;width:max-content;max-width:100%;margin:0}
  .cart-quantity-control{grid-column:3;grid-row:3;justify-content:flex-start;margin-top:2px}
- .cart-item-subtotal{grid-column:2/4;grid-row:4;text-align:right;font-size:16px}
+ .cart-item-subtotal{grid-column:2;grid-row:3;align-self:center;text-align:left;font-size:15px}
  .cart-line .cart-remove{grid-column:3;grid-row:4;justify-self:start;padding:3px 0}
  .cart-item-name{font-size:13px}
  .cart-item-price{font-size:10px}
