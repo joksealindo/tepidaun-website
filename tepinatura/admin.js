@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://woiwusrwbrsrabswjxal.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdWIiLCJyZWYiOiJ3b2l3dXNy d2Jyc3JhYnN3anlhbCIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk1Njg0MDY1LCJleHAiOjIxMTEyNjAwNjV9.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE".replaceAll(" ","");
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE";
 const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
 let currentOrders = [];
