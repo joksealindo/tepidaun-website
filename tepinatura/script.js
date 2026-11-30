@@ -2,16 +2,38 @@ const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 $('#year').textContent = new Date().getFullYear();
 
-// Menu
+// Dropdown navigation
 const menuToggle = $('#menu-toggle'), menuPanel = $('#menu-panel');
+function closeMenu() {
+  menuPanel.classList.remove('open');
+  menuToggle.setAttribute('aria-expanded', 'false');
+}
+menuToggle.setAttribute('aria-controls', 'menu-panel');
 menuToggle.addEventListener('click', () => {
   const open = menuPanel.classList.toggle('open');
   menuToggle.setAttribute('aria-expanded', String(open));
 });
-$$('#menu-panel a').forEach(a => a.addEventListener('click', () => {
-  menuPanel.classList.remove('open');
-  menuToggle.setAttribute('aria-expanded', 'false');
+$('#menu-panel a').forEach(link => link.addEventListener('click', event => {
+  closeMenu();
+  const href = link.getAttribute('href') || '';
+  if (href.startsWith('#')) {
+    const target = document.querySelector(href);
+    if (target) {
+      event.preventDefault();
+      history.replaceState(null, '', href);
+      target.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }
 }));
+document.addEventListener('click', event => {
+  if (!menuPanel.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeMenu();
+    menuToggle.focus();
+  }
+});
 
 // Hero carousel: autoplay every 5s; manual swipe/drag takes control and stops autoplay.
 const slides = $$('.hero-slide'), dots = $$('#hero-dots button');
