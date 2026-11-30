@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130-16">
+  <link rel="stylesheet" href="styles.css?v=20261130-17">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body class="checkout-page">
@@ -82,9 +82,9 @@
         <div class="form-grid">
           <label>Nama penerima<input name="name" required placeholder="Nama lengkap"></label>
           <label>Nomor WhatsApp<input name="phone" required inputmode="tel" placeholder="08xxxxxxxxxx"></label>
-          <label class="field-product">Produk yang dipesan<select name="product" id="order-product" required><option value="">Pilih produk</option></select></label>
+          <label class="field-product" hidden>Produk yang dipesan<select name="product" id="order-product"><option value="">Pilih produk</option></select></label>
           <label class="field-variant" id="order-variant-field" hidden>Variasi<select name="variant" id="order-variant" disabled><option value="">Pilih variasi</option></select></label>
-          <label class="field-quantity">Jumlah<input name="quantity" type="number" min="1" value="1" required></label>
+          <label class="field-quantity" hidden>Jumlah<input name="quantity" type="number" min="1" value="1"></label>
           <label class="field-province">Provinsi<select name="province" id="province" required><option value="">Pilih provinsi</option></select></label>
           <label class="field-city">Kabupaten / Kota<select name="city" id="city" required disabled><option value="">Pilih kabupaten/kota</option></select></label>
           <label class="field-district">Kecamatan<select name="district" id="district" required disabled><option value="">Pilih kecamatan</option></select></label>
@@ -128,6 +128,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=20261130-10"></script>
+  <script src="script.js?v=20261130-11"></script>
 </body>
 </html>
