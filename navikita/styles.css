@@ -22,7 +22,7 @@ body{margin:0;color:var(--ink);background:#fff;font-family:Arial,Helvetica,sans-
 .hero-copy{position:relative;align-self:start;padding-top:62px;max-width:660px;z-index:2}
 .hook-wrap{max-width:620px}
 .hero h1{font-family:"Arial Black",Arial,Helvetica,sans-serif;font-size:clamp(38px,5vw,70px);line-height:1.04;letter-spacing:-2.6px;font-weight:900;margin:0;color:#14251c;text-wrap:balance;max-width:650px}
-.hero h1 .hook-light{font-family:Arial,Helvetica,sans-serif;font-weight:300}
+.hero h1 .hook-light{font-family:Arial,Helvetica,sans-serif;font-size:.72em;font-weight:300;letter-spacing:-.035em;line-height:1.12;display:inline-block}
 .hero h1 .hook-bold{font-family:"Arial Black",Arial,Helvetica,sans-serif;font-weight:900}
 .phone-wrap{height:530px;display:flex;justify-content:center;align-items:center;position:relative;z-index:1}
 .phone-screen{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;filter:none;}
