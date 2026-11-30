@@ -429,3 +429,23 @@ body.cart-open{overflow:hidden}
     margin:0!important;padding:0!important;
   }
 }
+
+
+/* Fix: keep the delete action as one solid panel behind the sliding row */
+@media(max-width:720px){
+  .cart-line{isolation:isolate}
+  .cart-line-content{position:relative;z-index:2}
+  .cart-swipe-actions{
+    z-index:1!important;
+    top:0!important;bottom:0!important;
+    height:auto!important;min-height:0!important;
+    background:#ee4d2d!important;
+  }
+  .cart-swipe-actions .cart-remove{
+    position:absolute!important;inset:0!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    background:#ee4d2d!important;color:#fff!important;
+    line-height:1!important;
+  }
+}
