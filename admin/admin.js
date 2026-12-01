@@ -69,10 +69,11 @@ function openView(name){
  document.querySelectorAll(".view").forEach(v=>v.hidden=true);
  $("#view-"+name).hidden=false;
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
- $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan"})[name]||"Dashboard";
+ $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan",navikita:"NAVIKITA"})[name]||"Dashboard";
  if(name==="tepinatura")renderProducts();
  if(name==="payments")loadPaymentOrders();
  if(name==="orders")loadOrders();
+ if(name==="navikita"&&!navikitaState.mountains.length)navikitaLoadMountains();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.open)));
@@ -417,3 +418,38 @@ async function inputOrderTracking(id){
 
 $("#refresh-orders")?.addEventListener("click",loadOrders);
 $("#orders-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-start-order]");if(b)startOrderProcessing(b.dataset.startOrder);const t=e.target.closest("[data-input-tracking]");if(t)inputOrderTracking(t.dataset.inputTracking);});
+
+
+// NAVIKITA waypoint content manager
+const NAVIKITA_CATALOG_BASE="https://raw.githubusercontent.com/joksealindo/navikita-maps/main/";
+const navikitaState={mountains:[],routes:[],waypoints:[],contents:[],selected:null,images:[]};
+function waypointKey(w){return (w.name||"waypoint").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"_"+Number(w.lat).toFixed(6)+"_"+Number(w.lon).toFixed(6)}
+async function navikitaLoadMountains(){
+ const sel=$("#navikita-mountain");if(!sel)return;sel.innerHTML='<option value="">Memuat gunung…</option>';
+ try{const res=await fetch(NAVIKITA_CATALOG_BASE+"catalog/mountains.json",{cache:"no-store"});if(!res.ok)throw new Error("Katalog gunung tidak dapat dimuat.");const data=await res.json();navikitaState.mountains=data.mountains||[];sel.innerHTML='<option value="">Pilih gunung</option>'+navikitaState.mountains.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.name)+'</option>').join("");}
+ catch(e){sel.innerHTML='<option value="">Gagal memuat katalog</option>';notify(e.message)}
+}
+async function navikitaLoadRoutes(mountainId){
+ const mountain=navikitaState.mountains.find(m=>m.id===mountainId),sel=$("#navikita-route");sel.disabled=true;sel.innerHTML='<option value="">Memuat jalur…</option>';$("#navikita-waypoint-list").innerHTML='<div class="loading">Memuat jalur pendakian…</div>';$("#navikita-editor-empty").hidden=false;$("#navikita-waypoint-form").hidden=true;
+ if(!mountain){sel.innerHTML='<option value="">Pilih gunung terlebih dahulu</option>';return}
+ try{const res=await fetch(NAVIKITA_CATALOG_BASE+mountain.routes_catalog,{cache:"no-store"});if(!res.ok)throw new Error("Daftar jalur tidak dapat dimuat.");const data=await res.json();navikitaState.routes=data.routes||[];sel.innerHTML='<option value="">Pilih jalur pendakian</option>'+navikitaState.routes.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml(r.name)+'</option>').join("");sel.disabled=false;$("#navikita-waypoint-list").innerHTML='<div class="empty-list">Pilih jalur untuk memuat waypoint GPX.</div>';}
+ catch(e){sel.innerHTML='<option value="">Gagal memuat jalur</option>';$("#navikita-waypoint-list").innerHTML='<div class="empty-list">'+escapeHtml(e.message)+'</div>'}
+}
+async function navikitaLoadWaypoints(routeId){
+ const mountainId=$("#navikita-mountain").value,route=navikitaState.routes.find(r=>r.id===routeId);if(!route)return;
+ const box=$("#navikita-waypoint-list");box.innerHTML='<div class="loading">Membaca waypoint dari GPX…</div>';$("#navikita-editor-empty").hidden=false;$("#navikita-waypoint-form").hidden=true;
+ try{const res=await fetch(NAVIKITA_CATALOG_BASE+route.gpx_file,{cache:"no-store"});if(!res.ok)throw new Error("File GPX tidak dapat dibaca.");const xml=new DOMParser().parseFromString(await res.text(),"application/xml");if(xml.querySelector("parsererror"))throw new Error("Format GPX tidak valid.");
+ navikitaState.waypoints=[...xml.querySelectorAll("wpt")].map((w,i)=>{const name=w.querySelector("name")?.textContent?.trim()||("Waypoint "+(i+1));const lat=Number(w.getAttribute("lat")),lon=Number(w.getAttribute("lon"));return {name,lat,lon,key:waypointKey({name,lat,lon})}});
+ const {data,error}=await client.from("navikita_waypoint_contents").select("*").eq("mountain_id",mountainId).eq("route_id",routeId);if(error)throw error;navikitaState.contents=data||[];
+ $("#navikita-waypoint-count").textContent=navikitaState.waypoints.length+" waypoint ditemukan";
+ box.innerHTML=navikitaState.waypoints.length?navikitaState.waypoints.map((w,i)=>{const c=navikitaState.contents.find(x=>x.waypoint_key===w.key);const ready=!!(c&&(c.description||c.image_paths?.length));return '<button type="button" class="navikita-waypoint-row" data-navikita-waypoint="'+i+'"><span class="navikita-waypoint-index">'+(i+1)+'</span><span class="navikita-waypoint-name">'+escapeHtml(w.name)+'<small>'+w.lat.toFixed(6)+', '+w.lon.toFixed(6)+'</small></span><span class="status '+(c?.is_published?"live":"")+'">'+(c?.is_published?"Tayang":ready?"Draft":"Kosong")+'</span></button>'}).join(""):'<div class="empty-list">Tidak ada waypoint (wpt) di file GPX ini.</div>';
+ }catch(e){box.innerHTML='<div class="empty-list">Gagal membaca waypoint: '+escapeHtml(e.message)+'</div>'}
+}
+function navikitaRenderImages(){const box=$("#navikita-media-list");$("#navikita-media-count").textContent=navikitaState.images.length+"/3";box.innerHTML=navikitaState.images.length?navikitaState.images.map((p,i)=>'<div class="media-item"><img class="media-thumb" src="'+escapeHtml(client.storage.from("navikita-waypoints").getPublicUrl(p).data.publicUrl)+'" alt=""><div><strong>Foto '+(i+1)+'</strong><div class="media-kind">'+escapeHtml(p.split("/").pop())+'</div></div><div class="media-actions"><button type="button" data-navikita-remove-image="'+i+'" class="remove-media">Hapus</button></div></div>').join(""):'<p class="muted">Belum ada foto.</p>'}
+function navikitaSelectWaypoint(index){const w=navikitaState.waypoints[index],mountainId=$("#navikita-mountain").value,routeId=$("#navikita-route").value,c=navikitaState.contents.find(x=>x.waypoint_key===w.key);navikitaState.selected={...w,mountainId,routeId};navikitaState.images=[...(c?.image_paths||[])];$("#navikita-content-id").value=c?.id||"";$("#navikita-waypoint-key").value=w.key;$("#navikita-waypoint-name").value=w.name;$("#navikita-latitude").value=w.lat;$("#navikita-longitude").value=w.lon;$("#navikita-editor-title").textContent=w.name;$("#navikita-editor-coords").textContent=w.lat.toFixed(6)+", "+w.lon.toFixed(6);$("#navikita-description").value=c?.description||"";$("#navikita-published").checked=!!c?.is_published;$("#navikita-editor-status").textContent=c?.is_published?"Tayang":c?"Draft":"Belum ada konten";$("#navikita-editor-empty").hidden=true;$("#navikita-waypoint-form").hidden=false;$("#navikita-form-message").textContent="";$("#navikita-media-files").value="";navikitaRenderImages();document.querySelectorAll(".navikita-waypoint-row").forEach((b,i)=>b.classList.toggle("active",i===index))}
+async function navikitaSaveContent(e){e.preventDefault();const b=$("#navikita-save"),msg=$("#navikita-form-message"),s=navikitaState.selected;if(!s)return;b.disabled=true;b.textContent="Menyimpan…";msg.textContent="Mengunggah foto dan menyimpan konten…";
+ try{const files=[...($("#navikita-media-files").files||[])];if(navikitaState.images.length+files.length>3)throw new Error("Maksimal 3 foto untuk satu waypoint.");for(const file of files){if(file.size>10*1024*1024)throw new Error("Ukuran setiap foto maksimal 10 MB.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format foto harus JPG, PNG, atau WebP.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=s.mountainId+"/"+s.routeId+"/"+s.key+"/"+crypto.randomUUID()+"."+ext;const {error}=await client.storage.from("navikita-waypoints").upload(path,file,{contentType:file.type,cacheControl:"31536000",upsert:false});if(error)throw error;navikitaState.images.push(path)}
+ const payload={mountain_id:s.mountainId,route_id:s.routeId,waypoint_key:s.key,waypoint_name:s.name,latitude:s.lat,longitude:s.lon,description:$("#navikita-description").value.trim()||null,image_paths:navikitaState.images,is_published:$("#navikita-published").checked,updated_at:new Date().toISOString()};
+ const result=await client.from("navikita_waypoint_contents").upsert(payload,{onConflict:"mountain_id,route_id,waypoint_key"}).select().single();if(result.error)throw result.error;msg.textContent="Konten waypoint berhasil disimpan.";await navikitaLoadWaypoints(s.routeId);const idx=navikitaState.waypoints.findIndex(w=>w.key===s.key);if(idx>=0)navikitaSelectWaypoint(idx);notify("Konten waypoint tersimpan.");
+ }catch(err){msg.textContent="Belum berhasil: "+err.message}finally{b.disabled=false;b.textContent="Simpan konten"}}
+$("#navikita-mountain")?.addEventListener("change",e=>navikitaLoadRoutes(e.target.value));$("#navikita-route")?.addEventListener("change",e=>navikitaLoadWaypoints(e.target.value));$("#navikita-waypoint-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-navikita-waypoint]");if(b)navikitaSelectWaypoint(Number(b.dataset.navikitaWaypoint))});$("#navikita-waypoint-form")?.addEventListener("submit",navikitaSaveContent);$("#navikita-media-files")?.addEventListener("change",()=>{const count=navikitaState.images.length+$("#navikita-media-files").files.length;if(count>3){notify("Maksimal 3 foto. Kurangi pilihan foto.");$("#navikita-media-files").value=""}});$("#navikita-media-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-navikita-remove-image]");if(!b)return;navikitaState.images.splice(Number(b.dataset.navikitaRemoveImage),1);navikitaRenderImages()});$("#refresh-navikita")?.addEventListener("click",()=>{if($("#navikita-route").value)navikitaLoadWaypoints($("#navikita-route").value);else navikitaLoadMountains()});
