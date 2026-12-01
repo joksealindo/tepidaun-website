@@ -67,7 +67,7 @@ body{margin:0;color:var(--ink);background:#fff;font-family:Arial,Helvetica,sans-
  .benefit-icon,.benefit h2{display:none}
  .benefits{row-gap:12px}
  .benefit{padding:0 2px}
- .benefit p{font-size:16px;line-height:.8;max-width:none;margin:0 auto;text-align:center;font-weight:500}
+ .benefit p{font-size:16px;line-height:.8;color:#000000;max-width:none;margin:0 auto;text-align:center;font-weight:500}
  .download{position:relative;z-index:2;padding:22px 18px 40px;background:transparent}
  .page-footer{display:none}
  .download h2{font-size:23px;margin-bottom:18px}
