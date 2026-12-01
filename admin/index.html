@@ -48,6 +48,7 @@
         <button class="nav-item active" data-view="overview"><span>⌂</span> Ringkasan</button>
         <button class="nav-item" data-view="tepinatura"><span>✳</span> Tepinatura · Produk</button>
         <button class="nav-item" data-view="payments"><span>▣</span> Verifikasi Pembayaran</button>
+        <button class="nav-item" data-view="orders"><span>□</span> Pesanan</button>
       </nav>
       <div class="sidebar-bottom">
         <span id="signed-in-email" class="signed-email"></span>
@@ -101,6 +102,13 @@
         <div class="stats-row"><div class="stat-card"><span>Menunggu verifikasi</span><strong id="payment-pending-count">0</strong></div></div>
         <div id="payment-list" class="product-list"><div class="loading">Memuat pesanan…</div></div>
         <p id="payment-message" class="message" role="status"></p>
+      </section>
+
+      <section id="view-orders" class="view" hidden>
+        <div class="section-intro"><div><p class="eyebrow">TEPINATURA / OPERASIONAL</p><h2>Penanganan pesanan.</h2><p class="muted">Pesanan yang pembayarannya sudah terverifikasi dan siap diproses.</p></div><button id="refresh-orders" class="button primary">↻ Perbarui</button></div>
+        <div class="stats-row"><div class="stat-card"><span>Menunggu diproses</span><strong id="orders-ready-count">0</strong></div><div class="stat-card"><span>Sedang diproses</span><strong id="orders-processing-count">0</strong></div></div>
+        <div id="orders-list" class="product-list"><div class="loading">Memuat pesanan…</div></div>
+        <p id="orders-message" class="message" role="status"></p>
       </section>
     </section>
   </div>
