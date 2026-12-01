@@ -58,7 +58,7 @@ body{margin:0;color:var(--ink);background:#fff;font-family:Arial,Helvetica,sans-
  .wordmark{font-size:24px}
  .hero{min-height:0;display:flex;flex-direction:column;align-items:stretch;padding:32px 22px 12px}
  .hero-scene{position:fixed;left:0;right:0;top:auto;bottom:0;height:100vh;z-index:0;background:linear-gradient(180deg,rgba(248,239,224,.96) 0%,rgba(248,239,224,.78) 48%,rgba(248,239,224,.18) 100%),url("../assets/hero/hero-mountain.png") center bottom/cover no-repeat}
- .hero-copy{position:relative;z-index:2;margin-left:0;padding:10px 0 0;max-width:none}
+ .hero-copy{position:relative;z-index:2;margin-left:0;padding:10px 0 0;max-width:none};transform:translateY(-20px)
  .hero h1{font-size:clamp(35px,9.2vw,52px);line-height:1.04;letter-spacing:-1.5px;max-width:540px}
  .phone-wrap{position:relative;z-index:2;height:auto;min-height:330px;max-height:470px;margin:12px auto 0;width:100%}
  .phone-screen{height:100%;max-height:440px;max-width:100%;width:auto}
