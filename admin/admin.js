@@ -414,5 +414,6 @@ async function inputOrderTracking(id){
  try{const result=await callPaymentAdmin("admin-order-processing",{order_id:id,tracking_number:clean});$("#orders-message").textContent=result.message||"Nomor resi tersimpan.";await loadOrders();}
  catch(e){$("#orders-message").textContent=e.message;if(button){button.disabled=false;button.textContent="Input Resi";}}
 }
-\n$("#refresh-orders")?.addEventListener("click",loadOrders);
+
+$("#refresh-orders")?.addEventListener("click",loadOrders);
 $("#orders-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-start-order]");if(b)startOrderProcessing(b.dataset.startOrder);const t=e.target.closest("[data-input-tracking]");if(t)inputOrderTracking(t.dataset.inputTracking);});
