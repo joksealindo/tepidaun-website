@@ -6,14 +6,14 @@
       "sampai puncak?"
     ],
     [
-      "Cuma 3 meter keluar jalur,",
-      "Eh sampai bawah",
-      "malah beda basecamp"
-    ],
-    [
       "Katanya 15 mnt lg sampai puncak",
       "Udah jalan 1 jam",
       "masih belum nyampai"
+    ],
+    [
+      "Cuma 3 meter keluar jalur,",
+      "Eh sampai bawah",
+      "malah beda basecamp"
     ]
   ];
   const heading = document.getElementById("hero-hook");
