@@ -373,12 +373,17 @@ async function loadOrders(){
   managedOrders=result.orders||[];
   const ready=managedOrders.filter(o=>o.order_status==="paid");
   const processing=managedOrders.filter(o=>o.order_status==="processing");
+  const shipped=managedOrders.filter(o=>o.order_status==="shipped");
   $("#orders-ready-count").textContent=ready.length;
   $("#orders-processing-count").textContent=processing.length;
+  $("#orders-shipped-count").textContent=shipped.length;
   box.innerHTML=managedOrders.length?managedOrders.map(o=>{
    const items=(o.order_items||[]).map(i=>escapeHtml(i.product_name)+(i.variant_name?" · "+escapeHtml(i.variant_name):"")+" × "+i.quantity).join("<br>");
-   const isReady=o.order_status==="paid";
-   return '<article class="product-row managed-order-row"><div><div class="product-name">'+escapeHtml(o.order_number)+'</div><div class="product-meta">'+escapeHtml(o.customer_name)+' · '+escapeHtml(o.customer_phone)+'<br>'+escapeHtml(o.regency_name||"")+', '+escapeHtml(o.province_name||"")+' · '+paymentDate(o.created_at)+'<br>'+items+'</div></div><div class="product-price">'+money(o.total_amount)+'</div><span class="status '+(isReady?"":"live")+'">'+(isReady?"Siap Diproses":"Sedang Diproses")+'</span><div class="row-actions">'+(isReady?'<button class="small-button" data-start-order="'+o.id+'">Proses Pesanan</button>':'<span class="muted">Menunggu tahap berikutnya</span>')+'</div></article>';
+   const isReady=o.order_status==="paid",isProcessing=o.order_status==="processing",isShipped=o.order_status==="shipped";
+   const statusText=isReady?"Siap Diproses":isProcessing?"Sedang Diproses":"Dalam Pengiriman";
+   const extra=isShipped?'<div class="product-meta">Kurir: '+escapeHtml(o.courier_name||"—")+'<br>Resi: <strong>'+escapeHtml(o.tracking_number||"—")+'</strong></div>':(isProcessing?'<div class="product-meta">Kurir: '+escapeHtml(o.courier_name||"—")+' · '+escapeHtml(o.shipping_service_name||"")+'</div>':'');
+   const action=isReady?'<button class="small-button" data-start-order="'+o.id+'">Proses Pesanan</button>':isProcessing?'<button class="small-button" data-input-tracking="'+o.id+'">Input Resi</button>':'<span class="muted">Resi tersimpan</span>';
+   return '<article class="product-row managed-order-row"><div><div class="product-name">'+escapeHtml(o.order_number)+'</div><div class="product-meta">'+escapeHtml(o.customer_name)+' · '+escapeHtml(o.customer_phone)+'<br>'+escapeHtml(o.regency_name||"")+', '+escapeHtml(o.province_name||"")+' · '+paymentDate(o.created_at)+'<br>'+items+'</div>'+extra+'</div><div class="product-price">'+money(o.total_amount)+'</div><span class="status '+(isReady?"":isShipped?"live":"")+'">'+statusText+'</span><div class="row-actions">'+action+'</div></article>';
   }).join(""):'<div class="empty-list">Belum ada pesanan yang perlu diproses.</div>';
  }catch(e){box.innerHTML='<div class="empty-list">Daftar pesanan belum dapat dimuat.</div>';$("#orders-message").textContent=e.message;}
  finally{$("#refresh-orders").disabled=false;}
@@ -399,5 +404,15 @@ async function startOrderProcessing(id){
   if(button){button.disabled=false;button.textContent="Proses Pesanan";}
  }
 }
-$("#refresh-orders")?.addEventListener("click",loadOrders);
-$("#orders-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-start-order]");if(b)startOrderProcessing(b.dataset.startOrder);});
+async function inputOrderTracking(id){
+ const order=managedOrders.find(o=>o.id===id);if(!order||order.order_status!=="processing")return;
+ const tracking=prompt("Masukkan nomor resi untuk pesanan "+order.order_number+":");if(tracking===null)return;
+ const clean=tracking.trim();if(!clean){alert("Nomor resi belum diisi.");return;}
+ if(!confirm("Simpan nomor resi "+clean+" untuk pesanan "+order.order_number+" dan ubah status menjadi Dalam Pengiriman?"))return;
+ const button=document.querySelector('[data-input-tracking="'+id+'"]');if(button){button.disabled=true;button.textContent="Menyimpan…";}
+ $("#orders-message").textContent="Menyimpan nomor resi…";
+ try{const result=await callPaymentAdmin("admin-order-processing",{order_id:id,tracking_number:clean});$("#orders-message").textContent=result.message||"Nomor resi tersimpan.";await loadOrders();}
+ catch(e){$("#orders-message").textContent=e.message;if(button){button.disabled=false;button.textContent="Input Resi";}}
+}
+\n$("#refresh-orders")?.addEventListener("click",loadOrders);
+$("#orders-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-start-order]");if(b)startOrderProcessing(b.dataset.startOrder);const t=e.target.closest("[data-input-tracking]");if(t)inputOrderTracking(t.dataset.inputTracking);});
