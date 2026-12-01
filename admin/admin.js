@@ -69,9 +69,10 @@ function openView(name){
  document.querySelectorAll(".view").forEach(v=>v.hidden=true);
  $("#view-"+name).hidden=false;
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
- $("#page-title").textContent=name==="overview"?"Ringkasan":"Tepinatura";
+ $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan"})[name]||"Dashboard";
  if(name==="tepinatura")renderProducts();
  if(name==="payments")loadPaymentOrders();
+ if(name==="orders")loadOrders();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.open)));
@@ -360,3 +361,43 @@ $("#payment-list")?.addEventListener("click",e=>{const b=e.target.closest("[data
 $("#close-payment-dialog")?.addEventListener("click",()=>$("#payment-dialog").close());
 $("#approve-payment")?.addEventListener("click",()=>decidePayment("approve"));
 $("#reject-payment")?.addEventListener("click",()=>decidePayment("reject"));
+
+
+// Penanganan pesanan: tahap awal, mulai proses
+let managedOrders=[];
+async function loadOrders(){
+ const box=$("#orders-list");if(!box)return;
+ box.innerHTML='<div class="loading">Memuat pesanan…</div>';$("#orders-message").textContent="";$("#refresh-orders").disabled=true;
+ try{
+  const result=await callPaymentAdmin("admin-order-processing");
+  managedOrders=result.orders||[];
+  const ready=managedOrders.filter(o=>o.order_status==="paid");
+  const processing=managedOrders.filter(o=>o.order_status==="processing");
+  $("#orders-ready-count").textContent=ready.length;
+  $("#orders-processing-count").textContent=processing.length;
+  box.innerHTML=managedOrders.length?managedOrders.map(o=>{
+   const items=(o.order_items||[]).map(i=>escapeHtml(i.product_name)+(i.variant_name?" · "+escapeHtml(i.variant_name):"")+" × "+i.quantity).join("<br>");
+   const isReady=o.order_status==="paid";
+   return '<article class="product-row managed-order-row"><div><div class="product-name">'+escapeHtml(o.order_number)+'</div><div class="product-meta">'+escapeHtml(o.customer_name)+' · '+escapeHtml(o.customer_phone)+'<br>'+escapeHtml(o.regency_name||"")+', '+escapeHtml(o.province_name||"")+' · '+paymentDate(o.created_at)+'<br>'+items+'</div></div><div class="product-price">'+money(o.total_amount)+'</div><span class="status '+(isReady?"":"live")+'">'+(isReady?"Siap Diproses":"Sedang Diproses")+'</span><div class="row-actions">'+(isReady?'<button class="small-button" data-start-order="'+o.id+'">Proses Pesanan</button>':'<span class="muted">Menunggu tahap berikutnya</span>')+'</div></article>';
+  }).join(""):'<div class="empty-list">Belum ada pesanan yang perlu diproses.</div>';
+ }catch(e){box.innerHTML='<div class="empty-list">Daftar pesanan belum dapat dimuat.</div>';$("#orders-message").textContent=e.message;}
+ finally{$("#refresh-orders").disabled=false;}
+}
+async function startOrderProcessing(id){
+ const order=managedOrders.find(o=>o.id===id);
+ if(!order||order.order_status!=="paid")return;
+ if(!confirm("Mulai proses pesanan "+order.order_number+"?"))return;
+ const button=document.querySelector('[data-start-order="'+id+'"]');
+ if(button){button.disabled=true;button.textContent="Menyimpan…";}
+ $("#orders-message").textContent="Memperbarui status pesanan…";
+ try{
+  const result=await callPaymentAdmin("admin-order-processing",{order_id:id});
+  $("#orders-message").textContent=result.message||"Pesanan berhasil diperbarui.";
+  await loadOrders();
+ }catch(e){
+  $("#orders-message").textContent=e.message;
+  if(button){button.disabled=false;button.textContent="Proses Pesanan";}
+ }
+}
+$("#refresh-orders")?.addEventListener("click",loadOrders);
+$("#orders-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-start-order]");if(b)startOrderProcessing(b.dataset.startOrder);});
