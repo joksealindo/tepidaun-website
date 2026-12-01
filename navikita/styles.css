@@ -62,11 +62,11 @@ body{margin:0;color:var(--ink);background:#fff;font-family:Arial,Helvetica,sans-
  .hero h1{font-size:clamp(35px,9.2vw,52px);line-height:1.04;letter-spacing:-1.5px;max-width:540px}
  .phone-wrap{position:relative;z-index:2;height:auto;min-height:330px;max-height:470px;margin:12px auto 0;width:100%}
  .phone-screen{height:100%;max-height:440px;max-width:100%;width:auto}
- .benefits{position:relative;z-index:2;background:transparent;grid-template-columns:1fr;padding:12px 22px 18px;gap:0}
+ .benefits{position:relative;z-index:2;background:rgba(245,238,227,.70);grid-template-columns:1fr;padding:14px 22px 18px;gap:0}
  .benefit{display:block;text-align:center;padding:13px 2px;border:0}
  .benefit-icon,.benefit h2{display:none}
- .benefits{row-gap:0}
- .benefit{padding:1px 2px}
+ .benefits{row-gap:6px}
+ .benefit{padding:0 2px}
  .benefit p{font-size:16px;line-height:.8;max-width:none;margin:0 auto;text-align:center}
  .download{position:relative;z-index:2;padding:22px 18px 40px;background:transparent}
  .page-footer{display:none}
