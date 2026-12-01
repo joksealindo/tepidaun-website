@@ -49,6 +49,7 @@
         <button class="nav-item" data-view="tepinatura"><span>✳</span> Tepinatura · Produk</button>
         <button class="nav-item" data-view="payments"><span>▣</span> Verifikasi Pembayaran</button>
         <button class="nav-item" data-view="orders"><span>□</span> Pesanan</button>
+        <button class="nav-item" data-view="navikita"><span>⌖</span> NAVIKITA · Waypoint</button>
       </nav>
       <div class="sidebar-bottom">
         <span id="signed-in-email" class="signed-email"></span>
@@ -74,7 +75,7 @@
             <span class="pillar-description">Kelola produk, kategori, harga, stok, dan foto.</span><span class="card-action">Kelola produk <b>→</b></span>
           </button>
           <article class="pillar-admin-card coming"><span class="pillar-number">02 / PETUALANGAN</span><span class="pillar-title">Tepiventura</span><span class="pillar-description">Aktivitas, acara, dan jurnal petualangan.</span><span class="coming-label">Disiapkan berikutnya</span></article>
-          <article class="pillar-admin-card coming"><span class="pillar-number">03 / NAVIGASI</span><span class="pillar-title">Navikita</span><span class="pillar-description">Informasi aplikasi dan katalog peta.</span><span class="coming-label">Disiapkan berikutnya</span></article>
+          <button class="pillar-admin-card featured" data-open="navikita"><span class="pillar-number">03 / NAVIGASI</span><span class="pillar-title">NAVIKITA</span><span class="pillar-description">Kelola informasi dan galeri foto waypoint.</span><span class="card-action">Kelola waypoint <b>→</b></span></button>
           <article class="pillar-admin-card coming"><span class="pillar-number">04 / PENDIDIKAN</span><span class="pillar-title">Education Center</span><span class="pillar-description">Program dan kegiatan pendidikan.</span><span class="coming-label">Disiapkan berikutnya</span></article>
         </div>
       </section>
@@ -104,6 +105,25 @@
         <p id="payment-message" class="message" role="status"></p>
       </section>
 
+      <section id="view-navikita" class="view" hidden>
+        <div class="section-intro"><div><p class="eyebrow">PILAR 03 / NAVIGASI</p><h2>Kelola konten waypoint.</h2><p class="muted">Pilih gunung, jalur, lalu waypoint. Konten yang dipublikasikan akan tersedia di aplikasi NAVIKITA.</p></div><button id="refresh-navikita" class="button subtle">↻ Muat ulang</button></div>
+        <div class="navikita-selectors">
+          <label>Gunung<select id="navikita-mountain"><option value="">Memuat katalog…</option></select></label>
+          <label>Jalur pendakian<select id="navikita-route" disabled><option value="">Pilih gunung terlebih dahulu</option></select></label>
+        </div>
+        <div class="navikita-workspace">
+          <section class="navikita-waypoint-panel"><div class="editor-heading"><div><strong>Daftar waypoint GPX</strong><span class="optional" id="navikita-waypoint-count">Pilih jalur pendakian</span></div></div><div id="navikita-waypoint-list" class="navikita-waypoint-list"><div class="empty-list">Pilih gunung dan jalur untuk melihat waypoint.</div></div></section>
+          <section class="navikita-editor-panel"><div id="navikita-editor-empty" class="empty-list">Pilih waypoint untuk mulai mengelola kontennya.</div><form id="navikita-waypoint-form" hidden>
+            <input id="navikita-content-id" type="hidden"><input id="navikita-waypoint-key" type="hidden"><input id="navikita-waypoint-name" type="hidden"><input id="navikita-latitude" type="hidden"><input id="navikita-longitude" type="hidden">
+            <div class="editor-heading"><div><p class="eyebrow">EDITOR WAYPOINT</p><strong id="navikita-editor-title">Waypoint</strong><span class="optional" id="navikita-editor-coords"></span></div><span id="navikita-editor-status" class="status">Draft</span></div>
+            <label class="full">Deskripsi waypoint<textarea id="navikita-description" rows="4" maxlength="2000" placeholder="Informasi singkat tentang lokasi ini (opsional)"></textarea></label>
+            <div class="media-editor navikita-media-editor"><div class="editor-heading"><div><strong>Galeri foto</strong><span class="optional">Maksimal 3 foto · JPG, PNG, WebP · maks. 10 MB/foto</span></div><span id="navikita-media-count" class="count-chip">0/3</span></div><input id="navikita-media-files" type="file" accept="image/jpeg,image/png,image/webp" multiple><div id="navikita-media-list" class="media-list"><p class="muted">Belum ada foto.</p></div></div>
+            <label class="publish-toggle full"><input id="navikita-published" type="checkbox"> Publikasikan konten ke aplikasi NAVIKITA</label>
+            <p id="navikita-form-message" class="message" role="status"></p>
+            <div class="dialog-actions"><button id="navikita-save" type="submit" class="button primary">Simpan konten</button></div>
+          </form></section>
+        </div>
+      </section>
       <section id="view-orders" class="view" hidden>
         <div class="section-intro"><div><p class="eyebrow">TEPINATURA / OPERASIONAL</p><h2>Penanganan pesanan.</h2><p class="muted">Kelola pesanan terverifikasi, input resi, dan lihat pengiriman.</p></div><button id="refresh-orders" class="button primary">↻ Perbarui</button></div>
         <div class="stats-row"><div class="stat-card"><span>Menunggu diproses</span><strong id="orders-ready-count">0</strong></div><div class="stat-card"><span>Sedang diproses</span><strong id="orders-processing-count">0</strong></div><div class="stat-card"><span>Dalam pengiriman</span><strong id="orders-shipped-count">0</strong></div></div>
