@@ -80,3 +80,10 @@
 .payment-note-label{display:grid;gap:8px;margin-top:16px;font-size:12px}
 .payment-note-label textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit}
 @media(max-width:650px){.payment-order-row{grid-template-columns:1fr}.payment-detail-grid{grid-template-columns:1fr}.payment-order-row .row-actions button{width:100%}}
+
+
+/* Manajemen pesanan - tahap mulai proses */
+.managed-order-row{grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px}
+.managed-order-row .product-meta{line-height:1.65}
+.managed-order-row .row-actions .small-button{white-space:nowrap}
+@media(max-width:650px){.managed-order-row{grid-template-columns:1fr}.managed-order-row .row-actions .small-button{width:100%}}
