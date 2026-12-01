@@ -11,8 +11,8 @@
       "masih belum nyampai"
     ],
     [
-      "Turunnya cuma 3 meter ...",
-      "Eh sampai bawah",
+      "Turunnya cuma 3 meter keluar jalur,",
+      "eh sampai bawah",
       "malah beda basecamp"
     ]
   ];
