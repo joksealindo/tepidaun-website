@@ -69,11 +69,12 @@ function openView(name){
  document.querySelectorAll(".view").forEach(v=>v.hidden=true);
  $("#view-"+name).hidden=false;
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
- $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan",navikita:"NAVIKITA"})[name]||"Dashboard";
+ $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan",navikita:"NAVIKITA","navikita-media":"NAVIKITA · Tampilan"})[name]||"Dashboard";
  if(name==="tepinatura")renderProducts();
  if(name==="payments")loadPaymentOrders();
  if(name==="orders")loadOrders();
  if(name==="navikita"&&!navikitaState.mountains.length)navikitaLoadMountains();
+ if(name==="navikita-media")loadNavikitaAppMedia();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.open)));
@@ -453,3 +454,60 @@ async function navikitaSaveContent(e){e.preventDefault();const b=$("#navikita-sa
  const result=await client.from("navikita_waypoint_contents").upsert(payload,{onConflict:"mountain_id,route_id,waypoint_key"}).select().single();if(result.error)throw result.error;msg.textContent="Konten waypoint berhasil disimpan.";await navikitaLoadWaypoints(s.routeId);const idx=navikitaState.waypoints.findIndex(w=>w.key===s.key);if(idx>=0)navikitaSelectWaypoint(idx);notify("Konten waypoint tersimpan.");
  }catch(err){msg.textContent="Belum berhasil: "+err.message}finally{b.disabled=false;b.textContent="Simpan konten"}}
 $("#navikita-mountain")?.addEventListener("change",e=>navikitaLoadRoutes(e.target.value));$("#navikita-route")?.addEventListener("change",e=>navikitaLoadWaypoints(e.target.value));$("#navikita-waypoint-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-navikita-waypoint]");if(b)navikitaSelectWaypoint(Number(b.dataset.navikitaWaypoint))});$("#navikita-waypoint-form")?.addEventListener("submit",navikitaSaveContent);$("#navikita-media-files")?.addEventListener("change",()=>{const count=navikitaState.images.length+$("#navikita-media-files").files.length;if(count>3){notify("Maksimal 3 foto. Kurangi pilihan foto.");$("#navikita-media-files").value=""}});$("#navikita-media-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-navikita-remove-image]");if(!b)return;navikitaState.images.splice(Number(b.dataset.navikitaRemoveImage),1);navikitaRenderImages()});$("#refresh-navikita")?.addEventListener("click",()=>{if($("#navikita-route").value)navikitaLoadWaypoints($("#navikita-route").value);else navikitaLoadMountains()});
+
+// NAVIKITA application visual manager
+const NAVIKITA_APP_MEDIA_BUCKET="navikita-app-media";
+const navikitaAppMediaState={records:{},files:{},previewUrls:{}};
+const appMediaKeys=["home_hero","profile_background"];
+function appMediaPublicUrl(path){return client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl}
+function renderNavikitaAppMedia(key){
+ const record=navikitaAppMediaState.records[key],preview=$("#app-media-preview-"+key),toggle=$("#app-media-publish-"+key);
+ if(!preview||!toggle)return;
+ const file=navikitaAppMediaState.files[key],path=record?.media_path;
+ const url=file?(navikitaAppMediaState.previewUrls[key]||""):(path?appMediaPublicUrl(path):"");
+ preview.innerHTML=url?'<img src="'+escapeHtml(url)+'" alt="Pratinjau media NAVIKITA">' : '<span>Belum ada gambar tersimpan</span>';
+ toggle.checked=!!record?.is_published;
+}
+async function loadNavikitaAppMedia(){
+ for(const key of appMediaKeys){$("#app-media-message-"+key).textContent="Memuat data…";$("#app-media-preview-"+key).innerHTML='<span>Memuat pratinjau…</span>'}
+ const {data,error}=await client.from("navikita_app_media").select("media_key,media_path,is_published,updated_at");
+ if(error){for(const key of appMediaKeys)$("#app-media-message-"+key).textContent="Gagal memuat: "+error.message;return}
+ navikitaAppMediaState.records=Object.fromEntries((data||[]).map(row=>[row.media_key,row]));
+ for(const key of appMediaKeys){renderNavikitaAppMedia(key);$("#app-media-message-"+key).textContent=navikitaAppMediaState.records[key]?"Data berhasil dimuat.":"Belum ada gambar. Pilih file untuk memulai."}
+}
+async function saveNavikitaAppMedia(key){
+ const button=document.querySelector('[data-save-app-media="'+key+'"]'),message=$("#app-media-message-"+key);
+ const file=$("#app-media-file-"+key).files?.[0],published=$("#app-media-publish-"+key).checked,old=navikitaAppMediaState.records[key];
+ if(!file&&!old){message.textContent="Pilih gambar terlebih dahulu.";return}
+ if(file&&file.size>10*1024*1024){message.textContent="Ukuran gambar maksimal 10 MB.";return}
+ if(file&&!["image/jpeg","image/png","image/webp"].includes(file.type)){message.textContent="Format harus JPG, PNG, atau WebP.";return}
+ button.disabled=true;button.textContent="Menyimpan…";message.textContent="Mengunggah dan menyimpan pengaturan…";
+ try{
+  let path=old?.media_path||null;
+  if(file){
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   path=key+"/"+Date.now()+"."+ext;
+   const {error:uploadError}=await client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+   if(uploadError)throw uploadError;
+  }
+  const payload={media_key:key,media_path:path,is_published:published,updated_at:new Date().toISOString()};
+  const {error:saveError}=await client.from("navikita_app_media").upsert(payload,{onConflict:"media_key"});
+  if(saveError)throw saveError;
+  if(file&&old?.media_path&&old.media_path!==path){const {error:removeError}=await client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).remove([old.media_path]);if(removeError)console.warn("Media lama belum terhapus:",removeError.message)}
+  navikitaAppMediaState.records[key]=payload;navikitaAppMediaState.files[key]=null;
+  if(navikitaAppMediaState.previewUrls[key])URL.revokeObjectURL(navikitaAppMediaState.previewUrls[key]);
+  navikitaAppMediaState.previewUrls[key]=null;
+  renderNavikitaAppMedia(key);$("#app-media-file-"+key).value="";
+  message.textContent=published?"Gambar berhasil disimpan dan dipublikasikan.":"Gambar tersimpan sebagai nonpublik.";
+  notify("Pengaturan tampilan NAVIKITA tersimpan.");
+ }catch(err){message.textContent="Belum berhasil: "+err.message}
+ finally{button.disabled=false;button.textContent=key==="home_hero"?"Simpan gambar beranda":"Simpan background profil"}
+}
+document.querySelectorAll("[data-save-app-media]").forEach(button=>button.addEventListener("click",()=>saveNavikitaAppMedia(button.dataset.saveAppMedia)));
+appMediaKeys.forEach(key=>$("#app-media-file-"+key)?.addEventListener("change",()=>{
+ const file=$("#app-media-file-"+key).files?.[0];if(!file)return;
+ if(navikitaAppMediaState.previewUrls[key])URL.revokeObjectURL(navikitaAppMediaState.previewUrls[key]);
+ navikitaAppMediaState.previewUrls[key]=URL.createObjectURL(file);navikitaAppMediaState.files[key]=file;renderNavikitaAppMedia(key);
+ $("#app-media-message-"+key).textContent="Pratinjau file baru. Klik simpan untuk mengunggah.";
+}));
+$("#refresh-navikita-media")?.addEventListener("click",loadNavikitaAppMedia);
