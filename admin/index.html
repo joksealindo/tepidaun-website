@@ -50,6 +50,7 @@
         <button class="nav-item" data-view="payments"><span>▣</span> Verifikasi Pembayaran</button>
         <button class="nav-item" data-view="orders"><span>□</span> Pesanan</button>
         <button class="nav-item" data-view="navikita"><span>⌖</span> NAVIKITA · Waypoint</button>
+        <button class="nav-item" data-view="navikita-media"><span>▧</span> NAVIKITA · Tampilan</button>
       </nav>
       <div class="sidebar-bottom">
         <span id="signed-in-email" class="signed-email"></span>
@@ -124,6 +125,30 @@
           </form></section>
         </div>
       </section>
+      <section id="view-navikita-media" class="view" hidden>
+        <div class="section-intro"><div><p class="eyebrow">PILAR 03 / NAVIGASI</p><h2>Atur tampilan NAVIKITA.</h2><p class="muted">Ganti gambar beranda dan background profil aplikasi. Gambar baru akan digunakan setelah dipublikasikan.</p></div><button id="refresh-navikita-media" class="button subtle">↻ Muat ulang</button></div>
+        <div class="app-media-grid">
+          <article class="app-media-card">
+            <div class="app-media-preview" id="app-media-preview-home_hero"><span>Pratinjau gambar beranda</span></div>
+            <div class="app-media-body"><div><p class="eyebrow">BERANDA</p><h3>Hero Beranda</h3><p class="muted">Gambar utama di halaman Home NAVIKITA.</p></div>
+              <label class="app-media-upload">Pilih gambar<input type="file" id="app-media-file-home_hero" accept="image/jpeg,image/png,image/webp"></label>
+              <label class="publish-toggle"><input type="checkbox" id="app-media-publish-home_hero"> Publikasikan</label>
+              <p class="message" id="app-media-message-home_hero" role="status"></p>
+              <button class="button primary" data-save-app-media="home_hero">Simpan gambar beranda</button>
+            </div>
+          </article>
+          <article class="app-media-card">
+            <div class="app-media-preview" id="app-media-preview-profile_background"><span>Pratinjau background profil</span></div>
+            <div class="app-media-body"><div><p class="eyebrow">PROFIL</p><h3>Background Profil</h3><p class="muted">Gambar header pada halaman profil anggota.</p></div>
+              <label class="app-media-upload">Pilih gambar<input type="file" id="app-media-file-profile_background" accept="image/jpeg,image/png,image/webp"></label>
+              <label class="publish-toggle"><input type="checkbox" id="app-media-publish-profile_background"> Publikasikan</label>
+              <p class="message" id="app-media-message-profile_background" role="status"></p>
+              <button class="button primary" data-save-app-media="profile_background">Simpan background profil</button>
+            </div>
+          </article>
+        </div>
+        <p class="muted app-media-footnote">Format JPG, PNG, atau WebP. Maksimal 10 MB per gambar. Jika publikasi dimatikan, aplikasi kembali menggunakan gambar bawaan APK.</p>
+      </section>
       <section id="view-orders" class="view" hidden>
         <div class="section-intro"><div><p class="eyebrow">TEPINATURA / OPERASIONAL</p><h2>Penanganan pesanan.</h2><p class="muted">Kelola pesanan terverifikasi, input resi, dan lihat pengiriman.</p></div><button id="refresh-orders" class="button primary">↻ Perbarui</button></div>
         <div class="stats-row"><div class="stat-card"><span>Menunggu diproses</span><strong id="orders-ready-count">0</strong></div><div class="stat-card"><span>Sedang diproses</span><strong id="orders-processing-count">0</strong></div><div class="stat-card"><span>Dalam pengiriman</span><strong id="orders-shipped-count">0</strong></div></div>
@@ -172,6 +197,6 @@
     <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261201-4"></script>
+  <script src="admin.js?v=20261206-1"></script>
 </body>
 </html>
