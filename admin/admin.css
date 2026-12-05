@@ -91,3 +91,19 @@
 
 /* NAVIKITA waypoint content manager */
 .navikita-selectors{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.navikita-selectors label{display:grid;gap:7px;font-size:12px;color:var(--muted)}.navikita-selectors select{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;background:#fff;font:inherit;color:var(--ink)}.navikita-workspace{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(0,1.35fr);gap:16px;align-items:start}.navikita-waypoint-panel,.navikita-editor-panel{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;min-width:0}.navikita-waypoint-list{display:grid;gap:7px;max-height:65vh;overflow:auto}.navikita-waypoint-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px;cursor:pointer;color:var(--ink)}.navikita-waypoint-row.active{border-color:var(--olive);background:#f7f8f2}.navikita-waypoint-index{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--soft);font-size:11px}.navikita-waypoint-name{font-size:12px;font-weight:650;min-width:0}.navikita-waypoint-name small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:3px}.navikita-editor-panel form{display:grid;gap:16px}.navikita-editor-panel label{display:grid;gap:7px;font-size:12px}.navikita-editor-panel textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit;resize:vertical}.navikita-media-editor{margin-top:0}.navikita-editor-panel .publish-toggle{display:flex;align-items:center;gap:8px}.navikita-editor-panel .publish-toggle input{width:auto}.navikita-editor-panel .dialog-actions{justify-content:flex-end}.navikita-editor-panel .status{white-space:nowrap}@media(max-width:760px){.navikita-selectors,.navikita-workspace{grid-template-columns:1fr}.navikita-waypoint-list{max-height:38vh}.navikita-waypoint-panel,.navikita-editor-panel{padding:12px}.navikita-waypoint-row{grid-template-columns:25px minmax(0,1fr) auto;gap:7px;padding:8px}.navikita-waypoint-name{font-size:11px}}
+
+/* NAVIKITA application media manager */
+.app-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.app-media-card{overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#fff}
+.app-media-preview{height:220px;display:grid;place-items:center;background:#f1f0ec;color:var(--muted);overflow:hidden}
+.app-media-preview img{width:100%;height:100%;object-fit:contain}
+.app-media-body{display:grid;gap:13px;padding:18px}
+.app-media-body h3{font-size:19px;margin:0 0 5px}
+.app-media-body .muted{font-size:12px;margin:0}
+.app-media-upload{display:grid;gap:7px;font-size:12px;font-weight:600}
+.app-media-upload input{font-size:12px;max-width:100%}
+.app-media-body .publish-toggle{display:flex!important;align-items:center;gap:8px}
+.app-media-body .publish-toggle input{width:16px;height:16px;accent-color:var(--olive)}
+.app-media-body .button{justify-self:start}
+.app-media-footnote{font-size:12px}
+@media(max-width:760px){.app-media-grid{grid-template-columns:1fr}.app-media-preview{height:190px}}
