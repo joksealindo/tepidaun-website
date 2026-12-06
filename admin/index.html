@@ -132,22 +132,20 @@
             <div class="app-media-preview" id="app-media-preview-home_hero"><span>Pratinjau gambar beranda</span></div>
             <div class="app-media-body"><div><p class="eyebrow">BERANDA</p><h3>Hero Beranda</h3><p class="muted">Gambar utama di halaman Home NAVIKITA.</p><p class="optional app-media-dimension">Ukuran rekomendasi: <strong>1080 × 1080 px</strong> · Rasio 1:1 (persegi)</p></div>
               <label class="app-media-upload">Pilih gambar<input type="file" id="app-media-file-home_hero" accept="image/jpeg,image/png,image/webp"></label>
-              <label class="publish-toggle"><input type="checkbox" id="app-media-publish-home_hero"> Publikasikan</label>
               <p class="message" id="app-media-message-home_hero" role="status"></p>
-              <button class="button primary" data-save-app-media="home_hero">Simpan gambar beranda</button>
+              <button class="button primary" data-save-app-media="home_hero">Publikasikan</button>
             </div>
           </article>
           <article class="app-media-card">
             <div class="app-media-preview" id="app-media-preview-profile_background"><span>Pratinjau background profil</span></div>
             <div class="app-media-body"><div><p class="eyebrow">PROFIL</p><h3>Background Profil</h3><p class="muted">Gambar header pada halaman profil anggota.</p><p class="optional app-media-dimension">Ukuran rekomendasi: <strong>1080 × 490 px</strong> · Rasio ±2,2:1 (landscape)</p></div>
               <label class="app-media-upload">Pilih gambar<input type="file" id="app-media-file-profile_background" accept="image/jpeg,image/png,image/webp"></label>
-              <label class="publish-toggle"><input type="checkbox" id="app-media-publish-profile_background"> Publikasikan</label>
               <p class="message" id="app-media-message-profile_background" role="status"></p>
-              <button class="button primary" data-save-app-media="profile_background">Simpan background profil</button>
+              <button class="button primary" data-save-app-media="profile_background">Publikasikan</button>
             </div>
           </article>
         </div>
-        <p class="muted app-media-footnote">Format JPG, PNG, atau WebP. Maksimal 10 MB per gambar. Jika publikasi dimatikan, aplikasi kembali menggunakan gambar bawaan APK.</p>
+        <p class="muted app-media-footnote">Format JPG, PNG, atau WebP. Maksimal 10 MB per gambar. Klik Publikasikan untuk langsung menyimpan dan mengaktifkan gambar di aplikasi NAVIKITA.</p>
       </section>
       <section id="view-orders" class="view" hidden>
         <div class="section-intro"><div><p class="eyebrow">TEPINATURA / OPERASIONAL</p><h2>Penanganan pesanan.</h2><p class="muted">Kelola pesanan terverifikasi, input resi, dan lihat pengiriman.</p></div><button id="refresh-orders" class="button primary">↻ Perbarui</button></div>
@@ -197,6 +195,6 @@
     <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261206-2"></script>
+  <script src="admin.js?v=20261206-3"></script>
 </body>
 </html>
