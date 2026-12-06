@@ -477,7 +477,7 @@ async function loadNavikitaAppMedia(){
 }
 async function saveNavikitaAppMedia(key){
  const button=document.querySelector('[data-save-app-media="'+key+'"]'),message=$("#app-media-message-"+key);
- const file=$("#app-media-file-"+key).files?.[0],published=$("#app-media-publish-"+key).checked,old=navikitaAppMediaState.records[key];
+ const file=$("#app-media-file-"+key).files?.[0],published=true,old=navikitaAppMediaState.records[key];
  if(!file&&!old){message.textContent="Pilih gambar terlebih dahulu.";return}
  if(file&&file.size>10*1024*1024){message.textContent="Ukuran gambar maksimal 10 MB.";return}
  if(file&&!["image/jpeg","image/png","image/webp"].includes(file.type)){message.textContent="Format harus JPG, PNG, atau WebP.";return}
@@ -501,13 +501,13 @@ async function saveNavikitaAppMedia(key){
   message.textContent=published?"Gambar berhasil disimpan dan dipublikasikan.":"Gambar tersimpan sebagai nonpublik.";
   notify("Pengaturan tampilan NAVIKITA tersimpan.");
  }catch(err){message.textContent="Belum berhasil: "+err.message}
- finally{button.disabled=false;button.textContent=key==="home_hero"?"Simpan gambar beranda":"Simpan background profil"}
+ finally{button.disabled=false;button.textContent="Publikasikan"}
 }
 document.querySelectorAll("[data-save-app-media]").forEach(button=>button.addEventListener("click",()=>saveNavikitaAppMedia(button.dataset.saveAppMedia)));
 appMediaKeys.forEach(key=>$("#app-media-file-"+key)?.addEventListener("change",()=>{
  const file=$("#app-media-file-"+key).files?.[0];if(!file)return;
  if(navikitaAppMediaState.previewUrls[key])URL.revokeObjectURL(navikitaAppMediaState.previewUrls[key]);
  navikitaAppMediaState.previewUrls[key]=URL.createObjectURL(file);navikitaAppMediaState.files[key]=file;renderNavikitaAppMedia(key);
- $("#app-media-message-"+key).textContent="Pratinjau file baru. Klik simpan untuk mengunggah.";
+ $("#app-media-message-"+key).textContent="Pratinjau file baru. Klik Publikasikan untuk mengunggah dan mengaktifkan gambar.";
 }));
 $("#refresh-navikita-media")?.addEventListener("click",loadNavikitaAppMedia);
