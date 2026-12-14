@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eee3">
+  <title>Login — NAVIKITA</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body class="account-page">
+  <header class="nav-header">
+    <a class="brand" href="./" aria-label="Kembali ke NAVIKITA"><img src="../assets/logo/logo-tepidaun.png" alt=""><span class="wordmark"><span>NAVI</span><b>KITA</b></span></a>
+  </header>
+  <main class="account-main">
+    <section class="account-card">
+      <a class="back-link" href="./">← Kembali ke NAVIKITA</a>
+      <div class="account-brand">NAVI<span>KITA</span></div>
+      <h1>Masuk ke akunmu</h1>
+      <p class="account-muted">Gunakan akun Google yang sama dengan akun NAVIKITA di aplikasi.</p>
+      <button id="google-login" class="google-button" type="button"><span class="google-g">G</span> Lanjutkan dengan Google</button>
+      <p id="status" class="account-status" role="status" aria-live="polite"></p>
+      <p class="account-footnote">Dengan melanjutkan, kamu akan diarahkan ke Google untuk autentikasi yang aman.</p>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
