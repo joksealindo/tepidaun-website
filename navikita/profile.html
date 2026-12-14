@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eee3">
+  <title>Profile — NAVIKITA</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body class="account-page">
+  <header class="nav-header">
+    <a class="brand" href="./" aria-label="Kembali ke NAVIKITA"><img src="../assets/logo/logo-tepidaun.png" alt=""><span class="wordmark"><span>NAVI</span><b>KITA</b></span></a>
+    <button id="sign-out" class="text-button" type="button">Keluar</button>
+  </header>
+  <main class="account-main profile-main">
+    <section class="profile-card">
+      <a class="back-link" href="./">← Kembali ke NAVIKITA</a>
+      <p class="eyebrow">AKUN NAVIKITA</p>
+      <h1>Profile</h1>
+      <div id="profile-loading" class="account-muted">Memuat profil…</div>
+      <div id="profile-content" hidden>
+        <div class="profile-identity">
+          <img id="avatar" class="profile-avatar" alt="Foto profil">
+          <div><h2 id="display-name"></h2><p id="email" class="account-muted"></p></div>
+        </div>
+        <div class="profile-details" id="profile-details"></div>
+        <form id="edit-form" class="edit-form" hidden>
+          <h2>Edit Profile</h2>
+          <label>Nama tampilan<input id="field-display-name" type="text" maxlength="80" required></label>
+          <label>Username<input id="field-username" type="text" maxlength="40"></label>
+          <label>Nomor WhatsApp<input id="field-phone" type="tel" maxlength="20"></label>
+          <label>Alamat lengkap<textarea id="field-address" rows="3"></textarea></label>
+          <label>Nama kontak darurat<input id="field-emergency-name" type="text" maxlength="80"></label>
+          <label>Hubungan<input id="field-emergency-relation" type="text" maxlength="40"></label>
+          <label>Nomor kontak darurat<input id="field-emergency-phone" type="tel" maxlength="20"></label>
+          <div class="form-actions"><button class="primary-button" type="submit">Simpan Perubahan</button><button id="cancel-edit" class="secondary-button" type="button">Batal</button></div>
+        </form>
+        <div class="profile-actions" id="profile-actions">
+          <button id="edit-profile" class="primary-button" type="button">Edit Profile</button>
+          <button id="delete-account" class="danger-button" type="button">Delete Account</button>
+        </div>
+      </div>
+      <p id="status" class="account-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>
