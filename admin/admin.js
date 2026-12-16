@@ -470,7 +470,7 @@ async function navikitaSaveCatalog(e){
   }else{
    const mountainId=$("#navikita-mountain").value;if(!mountainId)throw new Error("Pilih gunung terlebih dahulu.");
    const id=original||navikitaCatalogSlug(name);if(!id)throw new Error("ID jalur tidak valid.");
-   let gpx=navikitaCatalogGpxValue;if(navikitaCatalogGpxFile){const path="routes/"+mountainId+"/"+navikitaCatalogSlug(name)+".gpx";const {error:uploadError}=await client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).upload(path,navikitaCatalogGpxFile,{contentType:"application/gpx+xml",cacheControl:"3600",upsert:true});if(uploadError)throw uploadError;gpx=client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;}
+   let gpx=navikitaCatalogGpxValue;if(navikitaCatalogGpxFile){const path="routes/"+mountainId+"/"+navikitaCatalogSlug(name)+".gpx";const gpxBody=new Blob([navikitaCatalogGpxFile],{type:"application/gpx+xml"});const {error:uploadError}=await client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).upload(path,gpxBody,{contentType:"application/gpx+xml",cacheControl:"3600",upsert:true});if(uploadError)throw uploadError;gpx=client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;}
    if(!gpx||!gpx.toLowerCase().endsWith(".gpx"))throw new Error("Pilih file GPX terlebih dahulu.");
    const payload={id,mountain_id:mountainId,name,location:$("#navikita-catalog-location").value.trim()||null,gpx_file:gpx,status:"published",is_published:published,sort_order:sort,updated_at:new Date().toISOString()};
    // Update existing routes without touching legacy metadata columns; insert new routes with current fields only.
