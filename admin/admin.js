@@ -431,12 +431,12 @@ function navikitaOpenCatalogDialog(kind,record=null){
  $("#navikita-catalog-region").value=record?.region||"";$("#navikita-catalog-province").value=record?.province||"";
  navikitaCatalogThumbnailValue=record?.thumbnail||null;$("#navikita-catalog-thumbnail-file").value="";navikitaCatalogThumbnailFile=null;navikitaCatalogThumbnailPreviewUrl=null;renderNavikitaCatalogThumbnail(record?.thumbnail||"");
  $("#navikita-catalog-location").value=record?.location||"";
- $("#navikita-catalog-gpx").value=record?.gpx_file||"";$("#navikita-catalog-sort").value=record?.sort_order??0;
+ navikitaCatalogGpxValue=record?.gpx_file||"";$("#navikita-catalog-gpx-file").value="";renderNavikitaCatalogGpx();$("#navikita-catalog-sort").value=record?.sort_order??0;
  $("#navikita-catalog-published").checked=record?!!record.is_published:true;$("#navikita-catalog-message").textContent="";
  $("#navikita-catalog-dialog").showModal();
 }
 function navikitaCatalogSlug(value){return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-let navikitaCatalogThumbnailFile=null,navikitaCatalogThumbnailPreviewUrl=null,navikitaCatalogThumbnailValue=null;
+let navikitaCatalogThumbnailFile=null,navikitaCatalogThumbnailPreviewUrl=null,navikitaCatalogThumbnailValue=null,navikitaCatalogGpxFile=null,navikitaCatalogGpxValue="";
 function renderNavikitaCatalogThumbnail(url=""){
  const preview=$("#navikita-catalog-thumbnail-preview");if(!preview)return;
  const shown=navikitaCatalogThumbnailPreviewUrl||url;
@@ -449,6 +449,8 @@ $("#navikita-catalog-thumbnail-file")?.addEventListener("change",()=>{
  if(navikitaCatalogThumbnailPreviewUrl)URL.revokeObjectURL(navikitaCatalogThumbnailPreviewUrl);
  navikitaCatalogThumbnailFile=file;navikitaCatalogThumbnailPreviewUrl=URL.createObjectURL(file);renderNavikitaCatalogThumbnail();
 });
+function renderNavikitaCatalogGpx(){const el=$("#navikita-catalog-gpx-current");if(!el)return;el.textContent=navikitaCatalogGpxFile?"File dipilih: "+navikitaCatalogGpxFile.name:(navikitaCatalogGpxValue?"File saat ini: "+navikitaCatalogGpxValue.split("/").pop():"Belum ada file GPX.");}
+$("#navikita-catalog-gpx-file")?.addEventListener("change",()=>{const file=$("#navikita-catalog-gpx-file").files?.[0];if(!file)return;if(!file.name.toLowerCase().endsWith(".gpx")){notify("Pilih file dengan ekstensi .gpx.");$("#navikita-catalog-gpx-file").value="";return}if(file.size>10*1024*1024){notify("Ukuran file GPX maksimal 10 MB.");$("#navikita-catalog-gpx-file").value="";return}navikitaCatalogGpxFile=file;renderNavikitaCatalogGpx();});
 async function navikitaSaveCatalog(e){
  e.preventDefault();const kind=$("#navikita-catalog-kind").value,original=$("#navikita-catalog-original-id").value,name=$("#navikita-catalog-name").value.trim(),button=$("#navikita-catalog-save"),message=$("#navikita-catalog-message");
  if(!name){message.textContent="Nama wajib diisi.";return}
@@ -467,7 +469,8 @@ async function navikitaSaveCatalog(e){
   }else{
    const mountainId=$("#navikita-mountain").value;if(!mountainId)throw new Error("Pilih gunung terlebih dahulu.");
    const id=original||navikitaCatalogSlug(name);if(!id)throw new Error("ID jalur tidak valid.");
-   const gpx=$("#navikita-catalog-gpx").value.trim();if(!gpx||!gpx.toLowerCase().endsWith(".gpx"))throw new Error("Path file GPX wajib diisi dan harus berakhiran .gpx.");
+   let gpx=navikitaCatalogGpxValue;if(navikitaCatalogGpxFile){const path="routes/"+mountainId+"/"+navikitaCatalogSlug(name)+".gpx";const {error:uploadError}=await client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).upload(path,navikitaCatalogGpxFile,{contentType:"application/gpx+xml",cacheControl:"3600",upsert:true});if(uploadError)throw uploadError;gpx=client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;}
+   if(!gpx||!gpx.toLowerCase().endsWith(".gpx"))throw new Error("Pilih file GPX terlebih dahulu.");
    const payload={id,mountain_id:mountainId,name,location:$("#navikita-catalog-location").value.trim()||null,gpx_file:gpx,status:"published",is_published:published,sort_order:sort,updated_at:new Date().toISOString()};
    // Update existing routes without touching legacy metadata columns; insert new routes with current fields only.
    result=original
