@@ -593,7 +593,6 @@ function navikitaOpenEventDialog(record=null){
  $("#navikita-event-id").value=record?.id||"";
  $("#navikita-event-name").value=record?.name||"";
  $("#navikita-event-subtitle").value=record?.subtitle||"";
- $("#navikita-event-type").value=record?.event_type||"event";
  $("#navikita-event-location").value=record?.location||"";
  $("#navikita-event-sort").value=record?.sort_order??0;
  $("#navikita-event-published").checked=!!record?.is_published;
@@ -629,7 +628,7 @@ async function navikitaSaveEvent(e){
    const {error:gpxUploadError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).upload(gpxPath,gpxFile,{contentType:"application/gpx+xml",cacheControl:"3600",upsert:false});
    if(gpxUploadError)throw gpxUploadError;
   }
-  const payload={name,subtitle:$("#navikita-event-subtitle").value.trim(),event_type:$("#navikita-event-type").value,location:$("#navikita-event-location").value.trim(),thumbnail_path:path,gpx_path:gpxPath,is_published:$("#navikita-event-published").checked,sort_order:Number($("#navikita-event-sort").value||0),updated_at:new Date().toISOString()};
+  const payload={name,subtitle:$("#navikita-event-subtitle").value.trim(),location:$("#navikita-event-location").value.trim(),thumbnail_path:path,gpx_path:gpxPath,is_published:$("#navikita-event-published").checked,sort_order:Number($("#navikita-event-sort").value||0),updated_at:new Date().toISOString()};
   const result=id?await client.from("navikita_events").update(payload).eq("id",id):await client.from("navikita_events").insert(payload);
   if(result.error)throw result.error;
   if(id){
