@@ -625,7 +625,10 @@ async function navikitaSaveEvent(e){
   let gpxPath=navikitaEventGpxPath;
   if(gpxFile){
    gpxPath="events/gpx/"+crypto.randomUUID()+".gpx";
-   const {error:gpxUploadError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).upload(gpxPath,gpxFile,{contentType:"application/gpx+xml",cacheControl:"3600",upsert:false});
+   // Some browsers report .gpx files as application/octet-stream.
+   // Re-wrap the bytes with the GPX MIME type so Storage receives the allowed type.
+   const gpxBody=new Blob([gpxFile],{type:"application/gpx+xml"});
+   const {error:gpxUploadError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).upload(gpxPath,gpxBody,{contentType:"application/gpx+xml",cacheControl:"3600",upsert:false});
    if(gpxUploadError)throw gpxUploadError;
   }
   const payload={name,subtitle:$("#navikita-event-subtitle").value.trim(),location:$("#navikita-event-location").value.trim(),thumbnail_path:path,gpx_path:gpxPath,is_published:$("#navikita-event-published").checked,sort_order:Number($("#navikita-event-sort").value||0),updated_at:new Date().toISOString()};
