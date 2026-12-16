@@ -538,17 +538,6 @@ async function navikitaLoadRoutes(mountainId,keepSelection=""){
 }
 
 function waypointKey(w){return (w.name||"waypoint").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"_"+Number(w.lat).toFixed(6)+"_"+Number(w.lon).toFixed(6)}
-async function navikitaLoadMountains(){
- const sel=$("#navikita-mountain");if(!sel)return;sel.innerHTML='<option value="">Memuat gunung…</option>';
- try{const res=await fetch(NAVIKITA_CATALOG_BASE+"catalog/mountains.json",{cache:"no-store"});if(!res.ok)throw new Error("Katalog gunung tidak dapat dimuat.");const data=await res.json();navikitaState.mountains=data.mountains||[];sel.innerHTML='<option value="">Pilih gunung</option>'+navikitaState.mountains.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.name)+'</option>').join("");}
- catch(e){sel.innerHTML='<option value="">Gagal memuat katalog</option>';notify(e.message)}
-}
-async function navikitaLoadRoutes(mountainId){
- const mountain=navikitaState.mountains.find(m=>m.id===mountainId),sel=$("#navikita-route");sel.disabled=true;sel.innerHTML='<option value="">Memuat jalur…</option>';$("#navikita-waypoint-list").innerHTML='<div class="loading">Memuat jalur pendakian…</div>';$("#navikita-editor-empty").hidden=false;$("#navikita-waypoint-form").hidden=true;
- if(!mountain){sel.innerHTML='<option value="">Pilih gunung terlebih dahulu</option>';return}
- try{const res=await fetch(NAVIKITA_CATALOG_BASE+mountain.routes_catalog,{cache:"no-store"});if(!res.ok)throw new Error("Daftar jalur tidak dapat dimuat.");const data=await res.json();navikitaState.routes=data.routes||[];sel.innerHTML='<option value="">Pilih jalur pendakian</option>'+navikitaState.routes.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml(r.name)+'</option>').join("");sel.disabled=false;$("#navikita-waypoint-list").innerHTML='<div class="empty-list">Pilih jalur untuk memuat waypoint GPX.</div>';}
- catch(e){sel.innerHTML='<option value="">Gagal memuat jalur</option>';$("#navikita-waypoint-list").innerHTML='<div class="empty-list">'+escapeHtml(e.message)+'</div>'}
-}
 async function navikitaLoadWaypoints(routeId){
  const mountainId=$("#navikita-mountain").value,route=navikitaState.routes.find(r=>r.id===routeId);if(!route)return;
  const box=$("#navikita-waypoint-list");box.innerHTML='<div class="loading">Membaca waypoint dari GPX…</div>';$("#navikita-editor-empty").hidden=false;$("#navikita-waypoint-form").hidden=true;
