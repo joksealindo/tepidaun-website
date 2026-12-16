@@ -431,7 +431,7 @@ function navikitaOpenCatalogDialog(kind,record=null){
  $("#navikita-catalog-region").value=record?.region||"";$("#navikita-catalog-province").value=record?.province||"";
  navikitaCatalogThumbnailValue=record?.thumbnail||null;$("#navikita-catalog-thumbnail-file").value="";navikitaCatalogThumbnailFile=null;navikitaCatalogThumbnailPreviewUrl=null;renderNavikitaCatalogThumbnail(record?.thumbnail||"");
  $("#navikita-catalog-location").value=record?.location||"";
- navikitaCatalogGpxValue=record?.gpx_file||"";$("#navikita-catalog-gpx-file").value="";renderNavikitaCatalogGpx();$("#navikita-catalog-sort").value=record?.sort_order??0;
+ navikitaCatalogGpxValue=record?.gpx_file||"";navikitaCatalogGpxFile=null;$("#navikita-catalog-gpx-file").value="";renderNavikitaCatalogGpx();$("#navikita-catalog-sort").value=record?.sort_order??0;
  $("#navikita-catalog-published").checked=record?!!record.is_published:true;$("#navikita-catalog-message").textContent="";
  $("#navikita-catalog-dialog").showModal();
 }
