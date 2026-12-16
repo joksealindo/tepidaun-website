@@ -166,8 +166,7 @@
         <label class="full">Nama<input id="navikita-catalog-name" required maxlength="120"></label>
         <label class="navikita-mountain-field">Wilayah<input id="navikita-catalog-region" maxlength="180"></label>
         <label class="navikita-mountain-field">Provinsi<input id="navikita-catalog-province" maxlength="120"></label>
-        <label class="navikita-mountain-field full">Deskripsi<textarea id="navikita-catalog-description" rows="3" maxlength="2000"></textarea></label>
-        <label class="navikita-mountain-field full">Thumbnail (path atau URL)<input id="navikita-catalog-thumbnail" maxlength="500" placeholder="Contoh: mountain_sumbing.jpg"></label>
+        <div class="navikita-mountain-field full navikita-thumbnail-editor"><label>Thumbnail gunung</label><div class="navikita-thumbnail-preview" id="navikita-catalog-thumbnail-preview"><span>Belum ada gambar</span></div><label class="navikita-thumbnail-upload">Pilih gambar<input id="navikita-catalog-thumbnail-file" type="file" accept="image/jpeg,image/png,image/webp"></label><span class="optional">JPG, PNG, atau WebP · Maksimal 10 MB. Gambar akan diunggah dan langsung digunakan di aplikasi.</span><label class="optional">Atau masukkan URL gambar yang sudah tersedia<input id="navikita-catalog-thumbnail" maxlength="500" placeholder="https://…"></label></div>
         <label class="navikita-route-field">Lokasi jalur<input id="navikita-catalog-location" maxlength="180"></label>
         <label class="navikita-route-field">Titik awal<input id="navikita-catalog-start" maxlength="180"></label>
         <label class="navikita-route-field">Jarak (km)<input id="navikita-catalog-distance" type="number" min="0" step="0.01"></label>
