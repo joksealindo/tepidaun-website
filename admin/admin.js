@@ -69,7 +69,7 @@ function openView(name){
  document.querySelectorAll(".view").forEach(v=>v.hidden=true);
  $("#view-"+name).hidden=false;
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
- $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan",navikita:"NAVIKITA","navikita-media":"NAVIKITA · Tampilan"})[name]||"Dashboard";
+ $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan",navikita:"NAVIKITA","navikita-media":"NAVIKITA · Tampilan","navikita-events":"NAVIKITA · Katalog Event"})[name]||"Dashboard";
  if(name==="tepinatura")renderProducts();
  if(name==="payments")loadPaymentOrders();
  if(name==="orders")loadOrders();
