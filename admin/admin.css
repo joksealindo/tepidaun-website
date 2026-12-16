@@ -118,3 +118,5 @@
 #navikita-catalog-dialog .publish-toggle{display:flex;align-items:center;gap:8px}
 #navikita-catalog-dialog .publish-toggle input{width:auto}
 @media(max-width:760px){.navikita-selectors{grid-template-columns:1fr}.navikita-catalog-actions{margin-top:-7px}#navikita-catalog-dialog .form-grid{grid-template-columns:1fr}}
+
+.navikita-thumbnail-editor{display:grid;gap:9px}.navikita-thumbnail-preview{width:100%;max-width:260px;height:150px;border:1px dashed var(--line);border-radius:9px;background:#f7f7f4;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px}.navikita-thumbnail-preview img{width:100%;height:100%;object-fit:cover}.navikita-thumbnail-upload{display:inline-flex!important;align-items:center;gap:8px!important;width:max-content;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)!important;font-weight:600}.navikita-thumbnail-upload input{max-width:100%;font-size:11px}
