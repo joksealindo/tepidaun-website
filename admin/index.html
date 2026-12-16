@@ -110,7 +110,9 @@
         <div class="section-intro"><div><p class="eyebrow">PILAR 03 / NAVIGASI</p><h2>Kelola konten waypoint.</h2><p class="muted">Pilih gunung, jalur, lalu waypoint. Konten yang dipublikasikan akan tersedia di aplikasi NAVIKITA.</p></div><button id="refresh-navikita" class="button subtle">↻ Muat ulang</button></div>
         <div class="navikita-selectors">
           <label>Gunung<select id="navikita-mountain"><option value="">Memuat katalog…</option></select></label>
+          <div class="navikita-catalog-actions"><button id="navikita-add-mountain" class="button primary" type="button">＋ Gunung</button><button id="navikita-edit-mountain" class="button subtle" type="button" disabled>Edit</button><button id="navikita-delete-mountain" class="button subtle" type="button" disabled>Hapus</button></div>
           <label>Jalur pendakian<select id="navikita-route" disabled><option value="">Pilih gunung terlebih dahulu</option></select></label>
+          <div class="navikita-catalog-actions"><button id="navikita-add-route" class="button primary" type="button" disabled>＋ Jalur</button><button id="navikita-edit-route" class="button subtle" type="button" disabled>Edit</button><button id="navikita-delete-route" class="button subtle" type="button" disabled>Hapus</button></div>
         </div>
         <div class="navikita-workspace">
           <section class="navikita-waypoint-panel"><div class="editor-heading"><div><strong>Daftar waypoint GPX</strong><span class="optional" id="navikita-waypoint-count">Pilih jalur pendakian</span></div></div><div id="navikita-waypoint-list" class="navikita-waypoint-list"><div class="empty-list">Pilih gunung dan jalur untuk melihat waypoint.</div></div></section>
@@ -156,6 +158,30 @@
     </section>
   </div>
 
+  <dialog id="navikita-catalog-dialog" class="product-dialog">
+    <form id="navikita-catalog-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">KATALOG NAVIKITA</p><h2 id="navikita-catalog-dialog-title">Tambah gunung</h2></div><button type="button" id="navikita-catalog-close" class="close-button" aria-label="Tutup">×</button></div>
+      <input id="navikita-catalog-kind" type="hidden"><input id="navikita-catalog-original-id" type="hidden">
+      <div class="form-grid">
+        <label class="full">Nama<input id="navikita-catalog-name" required maxlength="120"></label>
+        <label class="navikita-mountain-field">Wilayah<input id="navikita-catalog-region" maxlength="180"></label>
+        <label class="navikita-mountain-field">Provinsi<input id="navikita-catalog-province" maxlength="120"></label>
+        <label class="navikita-mountain-field full">Deskripsi<textarea id="navikita-catalog-description" rows="3" maxlength="2000"></textarea></label>
+        <label class="navikita-mountain-field full">Thumbnail (path atau URL)<input id="navikita-catalog-thumbnail" maxlength="500" placeholder="Contoh: mountain_sumbing.jpg"></label>
+        <label class="navikita-route-field">Lokasi jalur<input id="navikita-catalog-location" maxlength="180"></label>
+        <label class="navikita-route-field">Titik awal<input id="navikita-catalog-start" maxlength="180"></label>
+        <label class="navikita-route-field">Jarak (km)<input id="navikita-catalog-distance" type="number" min="0" step="0.01"></label>
+        <label class="navikita-route-field">Elevation gain (m)<input id="navikita-catalog-elevation" type="number" min="0" step="1"></label>
+        <label class="navikita-route-field">Estimasi durasi<input id="navikita-catalog-duration" maxlength="80" placeholder="Contoh: 6–8 jam"></label>
+        <label class="navikita-route-field">Kesulitan<input id="navikita-catalog-difficulty" maxlength="60"></label>
+        <label class="navikita-route-field full">File GPX (path di navikita-maps)<input id="navikita-catalog-gpx" maxlength="500" placeholder="routes/sumbing/garung.gpx"></label>
+        <label class="full">Urutan tampil<input id="navikita-catalog-sort" type="number" step="1" value="0"></label>
+        <label class="publish-toggle full"><input id="navikita-catalog-published" type="checkbox" checked> Publikasikan di aplikasi NAVIKITA</label>
+      </div>
+      <p id="navikita-catalog-message" class="message" role="status"></p>
+      <div class="dialog-actions"><button type="button" id="navikita-catalog-cancel" class="button subtle">Batal</button><button id="navikita-catalog-save" type="submit" class="button primary">Simpan</button></div>
+    </form>
+  </dialog>
   <dialog id="product-dialog" class="product-dialog">
     <form id="product-form" method="dialog">
       <div class="dialog-heading"><div><p class="eyebrow">KATALOG TEPINATURA</p><h2 id="dialog-title">Tambah produk</h2></div><button type="button" id="close-dialog" class="close-button" aria-label="Tutup">×</button></div>
@@ -195,6 +221,6 @@
     <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261206-3"></script>
+  <script src="admin.js?v=20261216-1"></script>
 </body>
 </html>
