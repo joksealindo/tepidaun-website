@@ -429,7 +429,7 @@ function navikitaOpenCatalogDialog(kind,record=null){
  document.querySelectorAll(".navikita-route-field").forEach(el=>el.hidden=kind!=="route");
  $("#navikita-catalog-name").value=record?.name||"";
  $("#navikita-catalog-region").value=record?.region||"";$("#navikita-catalog-province").value=record?.province||"";
- $("#navikita-catalog-thumbnail").value=record?.thumbnail||"";$("#navikita-catalog-thumbnail-file").value="";navikitaCatalogThumbnailFile=null;navikitaCatalogThumbnailPreviewUrl=null;renderNavikitaCatalogThumbnail(record?.thumbnail||"");
+ navikitaCatalogThumbnailValue=record?.thumbnail||null;$("#navikita-catalog-thumbnail-file").value="";navikitaCatalogThumbnailFile=null;navikitaCatalogThumbnailPreviewUrl=null;renderNavikitaCatalogThumbnail(record?.thumbnail||"");
  $("#navikita-catalog-location").value=record?.location||"";$("#navikita-catalog-start").value=record?.start_point||"";
  $("#navikita-catalog-distance").value=record?.distance_km??"";$("#navikita-catalog-elevation").value=record?.elevation_gain_m??"";
  $("#navikita-catalog-duration").value=record?.estimated_duration||"";$("#navikita-catalog-difficulty").value=record?.difficulty||"";
@@ -438,7 +438,7 @@ function navikitaOpenCatalogDialog(kind,record=null){
  $("#navikita-catalog-dialog").showModal();
 }
 function navikitaCatalogSlug(value){return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-let navikitaCatalogThumbnailFile=null,navikitaCatalogThumbnailPreviewUrl=null;
+let navikitaCatalogThumbnailFile=null,navikitaCatalogThumbnailPreviewUrl=null,navikitaCatalogThumbnailValue=null;
 function renderNavikitaCatalogThumbnail(url=""){
  const preview=$("#navikita-catalog-thumbnail-preview");if(!preview)return;
  const shown=navikitaCatalogThumbnailPreviewUrl||url;
@@ -460,12 +460,12 @@ async function navikitaSaveCatalog(e){
   let result;
   if(kind==="mountain"){
    const id=original||navikitaCatalogSlug(name);if(!id)throw new Error("ID gunung tidak valid.");
-   let thumbnail=$("#navikita-catalog-thumbnail").value.trim()||null;
+   let thumbnail=navikitaCatalogThumbnailValue;
    if(navikitaCatalogThumbnailFile){const file=navikitaCatalogThumbnailFile,ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path="mountains/"+id+"-"+Date.now()+"."+ext;const {error:uploadError}=await client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});if(uploadError)throw uploadError;thumbnail=client.storage.from(NAVIKITA_APP_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;}
    const payload={id,name,region:$("#navikita-catalog-region").value.trim()||null,province:$("#navikita-catalog-province").value.trim()||null,country:"Indonesia",thumbnail,is_published:published,sort_order:sort,updated_at:new Date().toISOString()};
    result=await client.from("navikita_mountains").upsert(payload,{onConflict:"id"});
    if(result.error)throw result.error;
-   await navikitaLoadMountains(id);navikitaCatalogThumbnailFile=null;if(navikitaCatalogThumbnailPreviewUrl)URL.revokeObjectURL(navikitaCatalogThumbnailPreviewUrl);navikitaCatalogThumbnailPreviewUrl=null;message.textContent="Data gunung berhasil disimpan.";
+   await navikitaLoadMountains(id);navikitaCatalogThumbnailValue=thumbnail;navikitaCatalogThumbnailFile=null;if(navikitaCatalogThumbnailPreviewUrl)URL.revokeObjectURL(navikitaCatalogThumbnailPreviewUrl);navikitaCatalogThumbnailPreviewUrl=null;message.textContent="Data gunung berhasil disimpan.";
   }else{
    const mountainId=$("#navikita-mountain").value;if(!mountainId)throw new Error("Pilih gunung terlebih dahulu.");
    const id=original||navikitaCatalogSlug(name);if(!id)throw new Error("ID jalur tidak valid.");
