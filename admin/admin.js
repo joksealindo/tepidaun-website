@@ -437,7 +437,7 @@ function navikitaOpenCatalogDialog(kind,record=null){
  $("#navikita-catalog-published").checked=record?!!record.is_published:true;$("#navikita-catalog-message").textContent="";
  $("#navikita-catalog-dialog").showModal();
 }
-function navikitaCatalogSlug(value){return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function navikitaCatalogSlug(value){return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 async function navikitaSaveCatalog(e){
  e.preventDefault();const kind=$("#navikita-catalog-kind").value,original=$("#navikita-catalog-original-id").value,name=$("#navikita-catalog-name").value.trim(),button=$("#navikita-catalog-save"),message=$("#navikita-catalog-message");
  if(!name){message.textContent="Nama wajib diisi.";return}
