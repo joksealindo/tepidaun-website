@@ -430,9 +430,7 @@ function navikitaOpenCatalogDialog(kind,record=null){
  $("#navikita-catalog-name").value=record?.name||"";
  $("#navikita-catalog-region").value=record?.region||"";$("#navikita-catalog-province").value=record?.province||"";
  navikitaCatalogThumbnailValue=record?.thumbnail||null;$("#navikita-catalog-thumbnail-file").value="";navikitaCatalogThumbnailFile=null;navikitaCatalogThumbnailPreviewUrl=null;renderNavikitaCatalogThumbnail(record?.thumbnail||"");
- $("#navikita-catalog-location").value=record?.location||"";$("#navikita-catalog-start").value=record?.start_point||"";
- $("#navikita-catalog-distance").value=record?.distance_km??"";$("#navikita-catalog-elevation").value=record?.elevation_gain_m??"";
- $("#navikita-catalog-duration").value=record?.estimated_duration||"";$("#navikita-catalog-difficulty").value=record?.difficulty||"";
+ $("#navikita-catalog-location").value=record?.location||"";
  $("#navikita-catalog-gpx").value=record?.gpx_file||"";$("#navikita-catalog-sort").value=record?.sort_order??0;
  $("#navikita-catalog-published").checked=record?!!record.is_published:true;$("#navikita-catalog-message").textContent="";
  $("#navikita-catalog-dialog").showModal();
@@ -470,9 +468,11 @@ async function navikitaSaveCatalog(e){
    const mountainId=$("#navikita-mountain").value;if(!mountainId)throw new Error("Pilih gunung terlebih dahulu.");
    const id=original||navikitaCatalogSlug(name);if(!id)throw new Error("ID jalur tidak valid.");
    const gpx=$("#navikita-catalog-gpx").value.trim();if(!gpx||!gpx.toLowerCase().endsWith(".gpx"))throw new Error("Path file GPX wajib diisi dan harus berakhiran .gpx.");
-   const distance=$("#navikita-catalog-distance").value,elevation=$("#navikita-catalog-elevation").value;
-   const payload={id,mountain_id:mountainId,name,location:$("#navikita-catalog-location").value.trim()||null,start_point:$("#navikita-catalog-start").value.trim()||null,distance_km:distance===""?null:Number(distance),elevation_gain_m:elevation===""?null:Number(elevation),estimated_duration:$("#navikita-catalog-duration").value.trim()||null,difficulty:$("#navikita-catalog-difficulty").value.trim()||null,gpx_file:gpx,status:"published",is_published:published,sort_order:sort,updated_at:new Date().toISOString()};
-   result=await client.from("navikita_routes").upsert(payload,{onConflict:"mountain_id,id"});
+   const payload={id,mountain_id:mountainId,name,location:$("#navikita-catalog-location").value.trim()||null,gpx_file:gpx,status:"published",is_published:published,sort_order:sort,updated_at:new Date().toISOString()};
+   // Update existing routes without touching legacy metadata columns; insert new routes with current fields only.
+   result=original
+     ? await client.from("navikita_routes").update(payload).eq("mountain_id",mountainId).eq("id",original)
+     : await client.from("navikita_routes").insert(payload);
    if(result.error)throw result.error;
    await navikitaLoadRoutes(mountainId,id);message.textContent="Data jalur berhasil disimpan.";
   }
