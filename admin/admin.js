@@ -75,6 +75,7 @@ function openView(name){
  if(name==="orders")loadOrders();
  if(name==="navikita"&&!navikitaState.mountains.length)navikitaLoadMountains();
  if(name==="navikita-media")loadNavikitaAppMedia();
+ if(name==="navikita-events")navikitaLoadEvents();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.open)));
@@ -559,6 +560,98 @@ async function navikitaSaveContent(e){e.preventDefault();const b=$("#navikita-sa
  const result=await client.from("navikita_waypoint_contents").upsert(payload,{onConflict:"mountain_id,route_id,waypoint_key"}).select().single();if(result.error)throw result.error;msg.textContent="Konten waypoint berhasil disimpan.";await navikitaLoadWaypoints(s.routeId);const idx=navikitaState.waypoints.findIndex(w=>w.key===s.key);if(idx>=0)navikitaSelectWaypoint(idx);notify("Konten waypoint tersimpan.");
  }catch(err){msg.textContent="Belum berhasil: "+err.message}finally{b.disabled=false;b.textContent="Simpan konten"}}
 $("#navikita-mountain")?.addEventListener("change",e=>{navikitaLoadRoutes(e.target.value);navikitaUpdateCatalogButtons()});$("#navikita-route")?.addEventListener("change",e=>{navikitaLoadWaypoints(e.target.value);navikitaUpdateCatalogButtons()});$("#navikita-waypoint-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-navikita-waypoint]");if(b)navikitaSelectWaypoint(Number(b.dataset.navikitaWaypoint))});$("#navikita-waypoint-form")?.addEventListener("submit",navikitaSaveContent);$("#navikita-media-files")?.addEventListener("change",()=>{const count=navikitaState.images.length+$("#navikita-media-files").files.length;if(count>3){notify("Maksimal 3 foto. Kurangi pilihan foto.");$("#navikita-media-files").value=""}});$("#navikita-media-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-navikita-remove-image]");if(!b)return;navikitaState.images.splice(Number(b.dataset.navikitaRemoveImage),1);navikitaRenderImages()});$("#refresh-navikita")?.addEventListener("click",()=>{if($("#navikita-route").value)navikitaLoadWaypoints($("#navikita-route").value);else navikitaLoadMountains()});
+
+
+/* NAVIKITA event catalog manager */
+const NAVIKITA_EVENT_BUCKET="navikita-app-media";
+let navikitaEvents=[],navikitaEventImagePath=null,navikitaEventPreviewUrl=null,navikitaEventImageFile=null;
+function navikitaEventPublicUrl(path){return path?client.storage.from(NAVIKITA_EVENT_BUCKET).getPublicUrl(path).data.publicUrl:""}
+function navikitaRenderEventImage(url=""){
+ const preview=$("#navikita-event-image-preview");if(!preview)return;
+ const shown=navikitaEventPreviewUrl||url;
+ preview.innerHTML=shown?'<img src="'+escapeHtml(shown)+'" alt="Pratinjau thumbnail event">':'<span>Belum ada gambar</span>';
+}
+function navikitaRenderEvents(){
+ const q=($("#navikita-event-search")?.value||"").trim().toLowerCase(),status=$("#navikita-event-status")?.value||"";
+ const rows=navikitaEvents.filter(e=>(!q||(e.name+" "+e.location+" "+e.subtitle).toLowerCase().includes(q))&&(!status||(status==="published"?e.is_published:!e.is_published)));
+ $("#event-stat-total").textContent=navikitaEvents.length;
+ $("#event-stat-published").textContent=navikitaEvents.filter(e=>e.is_published).length;
+ $("#event-stat-draft").textContent=navikitaEvents.filter(e=>!e.is_published).length;
+ const list=$("#navikita-event-list");
+ if(!rows.length){list.innerHTML='<div class="empty-list">'+(navikitaEvents.length?'Tidak ada event yang cocok dengan pencarian.':'Belum ada event. Klik “Tambah event” untuk mulai mengisi katalog.')+'</div>';return}
+ list.innerHTML=rows.map(e=>'<article class="product-row navikita-event-row"><img class="product-thumb" src="'+escapeHtml(navikitaEventPublicUrl(e.thumbnail_path)||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="product-name">'+escapeHtml(e.name)+'</div><div class="product-meta">'+escapeHtml([e.subtitle,e.location,e.start_date||""].filter(Boolean).join(" · "))+'</div></div><span class="status '+(e.is_published?'live':'')+'">'+(e.is_published?'Dipublikasikan':'Draft')+'</span><div class="row-actions"><button class="small-button" data-event-edit="'+e.id+'">Edit</button><button class="small-button delete" data-event-delete="'+e.id+'">Hapus</button></div></article>').join("");
+}
+async function navikitaLoadEvents(){
+ const list=$("#navikita-event-list");if(list)list.innerHTML='<div class="loading">Memuat katalog event…</div>';
+ const {data,error}=await client.from("navikita_events").select("*").order("sort_order").order("start_date",{ascending:true,nullsFirst:false}).order("created_at",{ascending:false});
+ if(error){$("#navikita-event-message").textContent="Gagal memuat event: "+error.message;list.innerHTML='<div class="empty-list">Katalog event belum dapat dimuat.</div>';return}
+ navikitaEvents=data||[];$("#navikita-event-message").textContent="";navikitaRenderEvents();
+}
+function navikitaOpenEventDialog(record=null){
+ const form=$("#navikita-event-form");form.reset();
+ $("#navikita-event-dialog-title").textContent=record?"Edit event":"Tambah event";
+ $("#navikita-event-id").value=record?.id||"";
+ $("#navikita-event-name").value=record?.name||"";
+ $("#navikita-event-subtitle").value=record?.subtitle||"";
+ $("#navikita-event-type").value=record?.event_type||"event";
+ $("#navikita-event-location").value=record?.location||"";
+ $("#navikita-event-start").value=record?.start_date||"";
+ $("#navikita-event-end").value=record?.end_date||"";
+ $("#navikita-event-description").value=record?.description||"";
+ $("#navikita-event-url").value=record?.registration_url||"";
+ $("#navikita-event-sort").value=record?.sort_order??0;
+ $("#navikita-event-published").checked=!!record?.is_published;
+ navikitaEventImagePath=record?.thumbnail_path||null;navikitaEventImageFile=null;
+ if(navikitaEventPreviewUrl)URL.revokeObjectURL(navikitaEventPreviewUrl);navikitaEventPreviewUrl=null;
+ $("#navikita-event-image").value="";$("#navikita-event-form-message").textContent="";
+ navikitaRenderEventImage(navikitaEventPublicUrl(navikitaEventImagePath)||"");
+ $("#navikita-event-dialog").showModal();
+}
+async function navikitaSaveEvent(e){
+ e.preventDefault();const button=$("#navikita-event-save"),message=$("#navikita-event-form-message");
+ const id=$("#navikita-event-id").value||null,name=$("#navikita-event-name").value.trim();
+ const start=$("#navikita-event-start").value||null,end=$("#navikita-event-end").value||null,file=navikitaEventImageFile;
+ if(start&&end&&end<start){message.textContent="Tanggal selesai tidak boleh sebelum tanggal mulai.";return}
+ if(file&&file.size>10*1024*1024){message.textContent="Ukuran gambar maksimal 10 MB.";return}
+ if(file&&!["image/jpeg","image/png","image/webp"].includes(file.type)){message.textContent="Format gambar harus JPG, PNG, atau WebP.";return}
+ button.disabled=true;button.textContent="Menyimpan…";message.textContent="Menyimpan data event…";
+ try{
+  let path=navikitaEventImagePath;
+  if(file){
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   path="events/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+   if(uploadError)throw uploadError;
+  }
+  const payload={name,subtitle:$("#navikita-event-subtitle").value.trim(),event_type:$("#navikita-event-type").value,location:$("#navikita-event-location").value.trim(),start_date:start,end_date:end,description:$("#navikita-event-description").value.trim(),registration_url:$("#navikita-event-url").value.trim()||null,thumbnail_path:path,is_published:$("#navikita-event-published").checked,sort_order:Number($("#navikita-event-sort").value||0),updated_at:new Date().toISOString()};
+  const result=id?await client.from("navikita_events").update(payload).eq("id",id):await client.from("navikita_events").insert(payload);
+  if(result.error)throw result.error;
+  if(file&&id){const old=navikitaEvents.find(x=>x.id===id)?.thumbnail_path;if(old&&old!==path){const {error:removeError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).remove([old]);if(removeError)console.warn("Thumbnail lama belum terhapus:",removeError.message)}}
+  message.textContent="Event berhasil disimpan.";notify("Katalog event diperbarui.");$("#navikita-event-dialog").close();await navikitaLoadEvents();
+ }catch(err){message.textContent="Belum berhasil: "+err.message}
+ finally{button.disabled=false;button.textContent="Simpan event"}
+}
+$("#navikita-event-add")?.addEventListener("click",()=>navikitaOpenEventDialog());
+$("#navikita-event-form")?.addEventListener("submit",navikitaSaveEvent);
+$("#navikita-event-close")?.addEventListener("click",()=>$("#navikita-event-dialog").close());
+$("#navikita-event-cancel")?.addEventListener("click",()=>$("#navikita-event-dialog").close());
+$("#navikita-event-image")?.addEventListener("change",()=>{
+ const file=$("#navikita-event-image").files?.[0];if(!file)return;
+ if(navikitaEventPreviewUrl)URL.revokeObjectURL(navikitaEventPreviewUrl);
+ navikitaEventImageFile=file;navikitaEventPreviewUrl=URL.createObjectURL(file);navikitaRenderEventImage();
+});
+$("#navikita-event-search")?.addEventListener("input",navikitaRenderEvents);
+$("#navikita-event-status")?.addEventListener("change",navikitaRenderEvents);
+$("#navikita-event-list")?.addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-event-edit]"),del=e.target.closest("[data-event-delete]");
+ if(edit){const record=navikitaEvents.find(x=>x.id===edit.dataset.eventEdit);if(record)navikitaOpenEventDialog(record)}
+ if(del){const record=navikitaEvents.find(x=>x.id===del.dataset.eventDelete);if(!record||!confirm('Hapus event "'+record.name+'"?'))return;
+  const {error}=await client.from("navikita_events").delete().eq("id",record.id);
+  if(error){notify("Gagal menghapus event: "+error.message);return}
+  if(record.thumbnail_path){const {error:storageError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).remove([record.thumbnail_path]);if(storageError)console.warn("Thumbnail event belum terhapus:",storageError.message)}
+  notify("Event dihapus.");await navikitaLoadEvents();
+ }
+});
 
 // NAVIKITA application visual manager
 const NAVIKITA_APP_MEDIA_BUCKET="navikita-app-media";
