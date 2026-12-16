@@ -579,7 +579,7 @@ function navikitaRenderEvents(){
  $("#event-stat-draft").textContent=navikitaEvents.filter(e=>!e.is_published).length;
  const list=$("#navikita-event-list");
  if(!rows.length){list.innerHTML='<div class="empty-list">'+(navikitaEvents.length?'Tidak ada event yang cocok dengan pencarian.':'Belum ada event. Klik “Tambah event” untuk mulai mengisi katalog.')+'</div>';return}
- list.innerHTML=rows.map(e=>'<article class="product-row navikita-event-row"><img class="product-thumb" src="'+escapeHtml(navikitaEventPublicUrl(e.thumbnail_path)||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="product-name">'+escapeHtml(e.name)+'</div><div class="product-meta">'+escapeHtml([e.subtitle,e.location,e.gpx_path?"GPX tersedia":"GPX belum diunggah"].filter(Boolean).join(" · "))+'</div></div><span class="status '+(e.is_published?'live':'')+'">'+(e.is_published?'Dipublikasikan':'Draft')+'</span><div class="row-actions"><button class="small-button" data-event-edit="'+e.id+'">Edit</button><button class="small-button delete" data-event-delete="'+e.id+'">Hapus</button></div></article>').join("");
+ list.innerHTML=rows.map(e=>'<article class="product-row navikita-event-row"><img class="product-thumb" src="'+escapeHtml(navikitaEventPublicUrl(e.thumbnail_path)||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="product-name">'+escapeHtml(e.name)+'</div><div class="product-meta">'+escapeHtml([e.subtitle,e.location,e.gpx_path?"GPX tersedia":"GPX belum diunggah"].filter(Boolean).join(" · "))+'</div></div><span class="status '+(e.is_published?'live':'')+'">'+(e.is_published?'Dipublikasikan':'Draft')+'</span><div class="row-actions"><button type="button" class="small-button" data-event-edit="'+e.id+'">Edit</button><button type="button" class="small-button delete" data-event-delete="'+e.id+'">Hapus</button></div></article>').join("");
 }
 async function navikitaLoadEvents(){
  const list=$("#navikita-event-list");if(list)list.innerHTML='<div class="loading">Memuat katalog event…</div>';
@@ -654,8 +654,14 @@ $("#navikita-event-search")?.addEventListener("input",navikitaRenderEvents);
 $("#navikita-event-status")?.addEventListener("change",navikitaRenderEvents);
 $("#navikita-event-list")?.addEventListener("click",async e=>{
  const edit=e.target.closest("[data-event-edit]"),del=e.target.closest("[data-event-delete]");
- if(edit){const record=navikitaEvents.find(x=>x.id===edit.dataset.eventEdit);if(record)navikitaOpenEventDialog(record)}
- if(del){const record=navikitaEvents.find(x=>x.id===del.dataset.eventDelete);if(!record||!confirm('Hapus event "'+record.name+'"?'))return;
+ if(edit){
+  const record=navikitaEvents.find(x=>x.id===edit.dataset.eventEdit);
+  if(!record){notify("Data event tidak ditemukan. Muat ulang katalog.");return}
+  try{navikitaOpenEventDialog(record)}catch(err){console.error("Gagal membuka editor event:",err);notify("Editor event gagal dibuka: "+err.message)}
+  return;
+ }
+ if(del){
+  const record=navikitaEvents.find(x=>x.id===del.dataset.eventDelete);if(!record||!confirm('Hapus event "'+record.name+'"?'))return;
   const {error}=await client.from("navikita_events").delete().eq("id",record.id);
   if(error){notify("Gagal menghapus event: "+error.message);return}
   const paths=[record.thumbnail_path,record.gpx_path].filter(Boolean);if(paths.length){const {error:storageError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).remove(paths);if(storageError)console.warn("File event belum terhapus:",storageError.message)}
