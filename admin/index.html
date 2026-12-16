@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f7f6">
   <title>Dashboard Admin — Tepidaun</title>
-  <link rel="stylesheet" href="admin.css?v=20261216-3">
+  <link rel="stylesheet" href="admin.css?v=20261216-4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -224,10 +224,12 @@
         <label class="full">Subjudul / ringkasan<input id="navikita-event-subtitle" maxlength="180" placeholder="Ringkasan singkat yang tampil di kartu event"></label>
         <label>Jenis event<select id="navikita-event-type"><option value="event">Event</option><option value="race">Race / Lomba</option><option value="open_trip">Open Trip</option><option value="expedition">Ekspedisi</option><option value="community">Kegiatan komunitas</option></select></label>
         <label>Lokasi<input id="navikita-event-location" maxlength="180" placeholder="Kota / lokasi kegiatan"></label>
-        <label>Tanggal mulai<input id="navikita-event-start" type="date"></label>
-        <label>Tanggal selesai<input id="navikita-event-end" type="date"></label>
-        <label class="full">Deskripsi<textarea id="navikita-event-description" rows="4" maxlength="4000" placeholder="Informasi lengkap event (opsional)"></textarea></label>
-        <label class="full">Tautan pendaftaran / informasi<input id="navikita-event-url" type="url" maxlength="500" placeholder="https://…"></label>
+        <div class="full navikita-event-gpx-editor">
+          <label for="navikita-event-gpx">File GPX jalur navigasi</label>
+          <div id="navikita-event-gpx-current" class="optional">Belum ada file GPX.</div>
+          <label class="navikita-thumbnail-upload">Pilih file GPX<input id="navikita-event-gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
+          <span class="optional">File .gpx maksimal 10 MB. File ini menjadi acuan jalur navigasi dan checkpoint event.</span>
+        </div>
         <div class="full media-editor">
           <div class="editor-heading"><div><strong>Thumbnail event</strong><span class="optional">JPG, PNG, atau WebP · maksimal 10 MB</span></div></div>
           <div id="navikita-event-image-preview" class="navikita-event-image-preview"><span>Belum ada gambar</span></div>
@@ -248,6 +250,6 @@
     <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261216-5"></script>
+  <script src="admin.js?v=20261216-6"></script>
 </body>
 </html>
