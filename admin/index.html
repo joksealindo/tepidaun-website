@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f7f6">
   <title>Dashboard Admin — Tepidaun</title>
-  <link rel="stylesheet" href="admin.css?v=20261216-2">
+  <link rel="stylesheet" href="admin.css?v=20261216-3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -50,6 +50,7 @@
         <button class="nav-item" data-view="payments"><span>▣</span> Verifikasi Pembayaran</button>
         <button class="nav-item" data-view="orders"><span>□</span> Pesanan</button>
         <button class="nav-item" data-view="navikita"><span>⌖</span> NAVIKITA · Katalog Peta</button>
+        <button class="nav-item" data-view="navikita-events"><span>◷</span> NAVIKITA · Katalog Event</button>
         <button class="nav-item" data-view="navikita-media"><span>▧</span> NAVIKITA · Tampilan</button>
       </nav>
       <div class="sidebar-bottom">
@@ -126,6 +127,13 @@
             <div class="dialog-actions"><button id="navikita-save" type="submit" class="button primary">Simpan konten</button></div>
           </form></section>
         </div>
+      </section>
+      <section id="view-navikita-events" class="view" hidden>
+        <div class="section-intro"><div><p class="eyebrow">PILAR 03 / NAVIGASI</p><h2>Kelola katalog event.</h2><p class="muted">Buat, edit, dan publikasikan event yang akan ditampilkan pada katalog Event NAVIKITA.</p></div><button id="navikita-event-add" class="button primary" type="button">＋ Tambah event</button></div>
+        <div class="stats-row"><div class="stat-card"><span>Total event</span><strong id="event-stat-total">0</strong></div><div class="stat-card"><span>Dipublikasikan</span><strong id="event-stat-published">0</strong></div><div class="stat-card"><span>Draft</span><strong id="event-stat-draft">0</strong></div></div>
+        <div class="toolbar"><input id="navikita-event-search" type="search" placeholder="Cari nama event atau lokasi…"><select id="navikita-event-status"><option value="">Semua status</option><option value="published">Dipublikasikan</option><option value="draft">Draft</option></select></div>
+        <div id="navikita-event-list" class="product-list"><div class="loading">Memuat katalog event…</div></div>
+        <p id="navikita-event-message" class="message" role="status"></p>
       </section>
       <section id="view-navikita-media" class="view" hidden>
         <div class="section-intro"><div><p class="eyebrow">PILAR 03 / NAVIGASI</p><h2>Atur tampilan NAVIKITA.</h2><p class="muted">Ganti gambar beranda dan background profil aplikasi. Gambar baru akan digunakan setelah dipublikasikan.</p></div><button id="refresh-navikita-media" class="button subtle">↻ Muat ulang</button></div>
@@ -207,6 +215,31 @@
     </form>
   </dialog>
 
+  <dialog id="navikita-event-dialog" class="product-dialog">
+    <form id="navikita-event-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">KATALOG EVENT NAVIKITA</p><h2 id="navikita-event-dialog-title">Tambah event</h2></div><button type="button" id="navikita-event-close" class="close-button" aria-label="Tutup">×</button></div>
+      <input id="navikita-event-id" type="hidden">
+      <div class="form-grid">
+        <label class="full">Nama event<input id="navikita-event-name" required maxlength="140" placeholder="Contoh: Pumarun 2027"></label>
+        <label class="full">Subjudul / ringkasan<input id="navikita-event-subtitle" maxlength="180" placeholder="Ringkasan singkat yang tampil di kartu event"></label>
+        <label>Jenis event<select id="navikita-event-type"><option value="event">Event</option><option value="race">Race / Lomba</option><option value="open_trip">Open Trip</option><option value="expedition">Ekspedisi</option><option value="community">Kegiatan komunitas</option></select></label>
+        <label>Lokasi<input id="navikita-event-location" maxlength="180" placeholder="Kota / lokasi kegiatan"></label>
+        <label>Tanggal mulai<input id="navikita-event-start" type="date"></label>
+        <label>Tanggal selesai<input id="navikita-event-end" type="date"></label>
+        <label class="full">Deskripsi<textarea id="navikita-event-description" rows="4" maxlength="4000" placeholder="Informasi lengkap event (opsional)"></textarea></label>
+        <label class="full">Tautan pendaftaran / informasi<input id="navikita-event-url" type="url" maxlength="500" placeholder="https://…"></label>
+        <div class="full media-editor">
+          <div class="editor-heading"><div><strong>Thumbnail event</strong><span class="optional">JPG, PNG, atau WebP · maksimal 10 MB</span></div></div>
+          <div id="navikita-event-image-preview" class="navikita-event-image-preview"><span>Belum ada gambar</span></div>
+          <input id="navikita-event-image" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <label>Urutan tampil<input id="navikita-event-sort" type="number" step="1" value="0"></label>
+        <label class="publish-toggle"><input id="navikita-event-published" type="checkbox"> Publikasikan ke katalog NAVIKITA</label>
+      </div>
+      <p id="navikita-event-form-message" class="message" role="status"></p>
+      <div class="dialog-actions"><button type="button" id="navikita-event-cancel" class="button subtle">Batal</button><button id="navikita-event-save" type="submit" class="button primary">Simpan event</button></div>
+    </form>
+  </dialog>
   <dialog id="payment-dialog" class="product-dialog payment-dialog">
     <div class="dialog-heading"><div><p class="eyebrow">PEMERIKSAAN TRANSAKSI</p><h2 id="payment-dialog-title">Detail pembayaran</h2></div><button type="button" id="close-payment-dialog" class="close-button" aria-label="Tutup">×</button></div>
     <div id="payment-detail"></div>
@@ -215,6 +248,6 @@
     <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261216-4"></script>
+  <script src="admin.js?v=20261216-5"></script>
 </body>
 </html>
