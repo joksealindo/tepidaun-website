@@ -744,6 +744,9 @@ async function navikitaSaveEvent(e){
 }
 $("#navikita-event-add")?.addEventListener("click",()=>navikitaOpenEventDialog());
 $("#navikita-event-form")?.addEventListener("submit",navikitaSaveEvent);
+$("#navikita-event-close")?.addEventListener("click",()=>$("#navikita-event-dialog")?.close());
+$("#navikita-event-cancel")?.addEventListener("click",()=>$("#navikita-event-dialog")?.close());
+
 // Close and Cancel use native dialog formmethod="dialog" controls.
 $("#navikita-event-gpx")?.addEventListener("change",()=>{const file=$("#navikita-event-gpx").files?.[0];if(!file)return;navikitaEventGpxFile=file;$("#navikita-event-gpx-current").textContent="File dipilih: "+file.name;});
 $("#navikita-event-image")?.addEventListener("change",()=>{
