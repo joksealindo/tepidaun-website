@@ -732,11 +732,7 @@ async function navikitaSaveEvent(e){
 }
 $("#navikita-event-add")?.addEventListener("click",()=>navikitaOpenEventDialog());
 $("#navikita-event-form")?.addEventListener("submit",navikitaSaveEvent);
-const navikitaEventDialog=$("#navikita-event-dialog");
-const navikitaCloseEventDialog=()=>{if(navikitaEventDialog?.open)navikitaEventDialog.close();};
-$("#navikita-event-close")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();navikitaCloseEventDialog();});
-$("#navikita-event-cancel")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();navikitaCloseEventDialog();});
-navikitaEventDialog?.addEventListener("click",event=>{if(event.target===navikitaEventDialog)navikitaCloseEventDialog();});
+// Close and Cancel use native dialog formmethod="dialog" controls.
 $("#navikita-event-gpx")?.addEventListener("change",()=>{const file=$("#navikita-event-gpx").files?.[0];if(!file)return;navikitaEventGpxFile=file;$("#navikita-event-gpx-current").textContent="File dipilih: "+file.name;});
 $("#navikita-event-image")?.addEventListener("change",()=>{
  const file=$("#navikita-event-image").files?.[0];if(!file)return;
@@ -747,17 +743,6 @@ $("#navikita-event-search")?.addEventListener("input",navikitaRenderEvents);
 $("#navikita-event-status")?.addEventListener("change",navikitaRenderEvents);
 
  
-// Capture close/cancel clicks before any form or overlay handlers.
-document.addEventListener("click",event=>{
- const button=event.target.closest("#navikita-event-close, #navikita-event-cancel");
- if(!button)return;
- event.preventDefault();
- event.stopPropagation();
- event.stopImmediatePropagation();
- const dialog=document.getElementById("navikita-event-dialog");
- if(dialog?.open)dialog.close();
-},true);
-
 // NAVIKITA application visual manager
 const NAVIKITA_APP_MEDIA_BUCKET="navikita-app-media";
 const navikitaAppMediaState={records:{},files:{},previewUrls:{}};
