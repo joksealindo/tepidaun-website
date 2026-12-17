@@ -133,6 +133,10 @@
         <div class="stats-row"><div class="stat-card"><span>Total event</span><strong id="event-stat-total">0</strong></div><div class="stat-card"><span>Dipublikasikan</span><strong id="event-stat-published">0</strong></div><div class="stat-card"><span>Draft</span><strong id="event-stat-draft">0</strong></div></div>
         <div class="toolbar"><input id="navikita-event-search" type="search" placeholder="Cari nama event atau lokasi…"><select id="navikita-event-status"><option value="">Semua status</option><option value="published">Dipublikasikan</option><option value="draft">Draft</option></select></div>
         <div id="navikita-event-list" class="product-list"><div class="loading">Memuat katalog event…</div></div>
+        <section id="navikita-event-waypoints" class="navikita-event-waypoints" hidden>
+          <div class="editor-heading"><div><p class="eyebrow">GPX EVENT</p><strong id="navikita-event-waypoints-title">Daftar waypoint</strong><span class="optional" id="navikita-event-waypoints-meta"></span></div><button id="navikita-event-waypoints-close" type="button" class="button subtle">Tutup</button></div>
+          <div id="navikita-event-waypoints-list" class="navikita-waypoint-list"><div class="loading">Memuat waypoint…</div></div>
+        </section>
         <p id="navikita-event-message" class="message" role="status"></p>
       </section>
       <section id="view-navikita-media" class="view" hidden>
@@ -249,6 +253,6 @@
     <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261216-8"></script>
+  <script src="admin.js?v=20261217-1"></script>
 </body>
 </html>
