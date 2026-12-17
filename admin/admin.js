@@ -731,8 +731,11 @@ async function navikitaSaveEvent(e){
    if(gpxUploadError)throw gpxUploadError;
   }
   const payload={name,subtitle:$("#navikita-event-subtitle").value.trim(),location:$("#navikita-event-location").value.trim(),thumbnail_path:path,gpx_path:gpxPath,is_published:$("#navikita-event-published").checked,sort_order:Number($("#navikita-event-sort").value||0),updated_at:new Date().toISOString()};
-  const result=id?await client.from("navikita_events").update(payload).eq("id",id):await client.from("navikita_events").insert(payload);
+  const result=id
+   ?await client.from("navikita_events").update(payload).eq("id",id).select("id").maybeSingle()
+   :await client.from("navikita_events").insert(payload).select("id").maybeSingle();
   if(result.error)throw result.error;
+  if(!result.data?.id)throw new Error("Database tidak mengonfirmasi perubahan. Tidak ada baris event yang diperbarui. Periksa izin admin (RLS) atau ID event.");
   if(id){
    const old=navikitaEvents.find(x=>x.id===id);
    const obsolete=[file&&old?.thumbnail_path&&old.thumbnail_path!==path?old.thumbnail_path:null,gpxFile&&old?.gpx_path&&old.gpx_path!==gpxPath?old.gpx_path:null].filter(Boolean);
