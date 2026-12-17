@@ -747,6 +747,17 @@ $("#navikita-event-search")?.addEventListener("input",navikitaRenderEvents);
 $("#navikita-event-status")?.addEventListener("change",navikitaRenderEvents);
 
  
+// Capture close/cancel clicks before any form or overlay handlers.
+document.addEventListener("click",event=>{
+ const button=event.target.closest("#navikita-event-close, #navikita-event-cancel");
+ if(!button)return;
+ event.preventDefault();
+ event.stopPropagation();
+ event.stopImmediatePropagation();
+ const dialog=document.getElementById("navikita-event-dialog");
+ if(dialog?.open)dialog.close();
+},true);
+
 // NAVIKITA application visual manager
 const NAVIKITA_APP_MEDIA_BUCKET="navikita-app-media";
 const navikitaAppMediaState={records:{},files:{},previewUrls:{}};
