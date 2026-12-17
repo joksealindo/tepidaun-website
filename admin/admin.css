@@ -146,3 +146,9 @@
 .navikita-geofence-toggle input{width:17px;height:17px;accent-color:var(--olive);cursor:pointer}
 .navikita-geofence-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px}
 @media(max-width:520px){.navikita-geofence-row{grid-template-columns:25px minmax(0,1fr) auto;gap:7px;padding:8px}.navikita-geofence-actions{align-items:flex-start;flex-direction:column}.navikita-geofence-actions .button{width:100%}}
+
+/* Clear enabled/disabled state for event geofence controls */
+.navikita-geofence-toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer}
+.navikita-geofence-toggle input{width:18px;height:18px;accent-color:#6b7d32;flex:0 0 auto}
+.navikita-geofence-status{color:#777}
+.navikita-geofence-status.is-active{color:#4f7626;font-weight:700}
