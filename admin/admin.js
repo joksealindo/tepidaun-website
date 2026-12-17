@@ -639,34 +639,46 @@ async function navikitaShowEventWaypoints(eventId){
   navikitaEventWaypointState={eventId,record,waypoints};
   $("#navikita-event-waypoints-meta").textContent=waypoints.length+" waypoint ditemukan · "+record.name;
   box.innerHTML=waypoints.length
-   ?waypoints.map((w,i)=>'<label class="navikita-event-waypoint-row navikita-geofence-row"><span class="navikita-waypoint-index">'+(i+1)+'</span><span class="navikita-waypoint-name">'+escapeHtml(w.name)+'<small>'+w.lat.toFixed(6)+', '+w.lon.toFixed(6)+'</small></span><span class="navikita-geofence-toggle"><input type="checkbox" data-geofence-key="'+escapeHtml(w.key)+'" '+(enabled.get(w.key)?"checked":"")+'><span>'+(enabled.get(w.key)?"Aktif":"Nonaktif")+'</span></span></label>').join("")
+   ?waypoints.map((w,i)=>'<div class="navikita-event-waypoint-row navikita-geofence-row"><span class="navikita-waypoint-index">'+(i+1)+'</span><span class="navikita-waypoint-name">'+escapeHtml(w.name)+'<small>'+w.lat.toFixed(6)+', '+w.lon.toFixed(6)+'</small></span><label class="navikita-geofence-toggle"><input type="checkbox" data-geofence-key="'+escapeHtml(w.key)+'" '+(enabled.get(w.key)?"checked":"")+'><span class="navikita-geofence-status">'+(enabled.get(w.key)?"Geofence aktif":"Geofence nonaktif")+'</span></label></div>').join("")
     +'<div class="navikita-geofence-actions"><span class="optional" id="navikita-geofence-message">Status geofence belum diubah.</span><button type="button" class="button primary" id="navikita-geofence-save">Simpan</button></div>'
    :'<div class="empty-list">Tidak ada waypoint (wpt) di file GPX event ini.</div>';
+  box.querySelectorAll("[data-geofence-key]").forEach(input=>{
+   input.addEventListener("change",()=>{
+    const status=input.closest(".navikita-geofence-toggle")?.querySelector(".navikita-geofence-status");
+    if(status){
+     status.textContent=input.checked?"Geofence aktif":"Geofence nonaktif";
+     status.classList.toggle("is-active",input.checked);
+    }
+   });
+  });
+  const saveButton=$("#navikita-geofence-save");
+  saveButton?.addEventListener("click",async()=>{
+   const state=navikitaEventWaypointState;
+   if(!state||!state.waypoints.length)return;
+   const message=$("#navikita-geofence-message");
+   const selected=new Set([...box.querySelectorAll("[data-geofence-key]:checked")].map(input=>input.dataset.geofenceKey));
+   saveButton.disabled=true;saveButton.textContent="Menyimpan…";
+   message.textContent="Menyimpan konfigurasi geofence…";
+   try{
+    const rows=state.waypoints.map(w=>({event_id:state.eventId,waypoint_key:w.key,waypoint_name:w.name,latitude:w.lat,longitude:w.lon,is_enabled:selected.has(w.key),updated_at:new Date().toISOString()}));
+    const {error}=await client.from("navikita_event_geofences").upsert(rows,{onConflict:"event_id,waypoint_key"});
+    if(error)throw error;
+    message.textContent="Konfigurasi geofence berhasil disimpan.";
+    notify("Pengaturan geofence event tersimpan.");
+   }catch(error){
+    message.textContent="Gagal menyimpan: "+error.message;
+    console.error("Gagal menyimpan konfigurasi geofence:",error);
+   }finally{
+    saveButton.disabled=false;saveButton.textContent="Simpan";
+   }
+  });
  }catch(error){
   $("#navikita-event-waypoints-meta").textContent=record.name;
   box.innerHTML='<div class="empty-list">Gagal membaca waypoint: '+escapeHtml(error.message)+'</div>';
  }
 }
 let navikitaEventWaypointState=null;
-$(document).addEventListener("change",e=>{
- const input=e.target.closest("[data-geofence-key]");if(!input)return;
- const label=input.parentElement.querySelector("span");if(label)label.textContent=input.checked?"Aktif":"Nonaktif";
-});
-$(document).addEventListener("click",async e=>{
- const button=e.target.closest("#navikita-geofence-save");if(!button)return;
- const state=navikitaEventWaypointState;if(!state||!state.waypoints.length)return;
- const message=$("#navikita-geofence-message");
- const selected=new Set([...$("#navikita-event-waypoints-list").querySelectorAll("[data-geofence-key]:checked")].map(x=>x.dataset.geofenceKey));
- button.disabled=true;button.textContent="Menyimpan…";message.textContent="Menyimpan konfigurasi geofence…";
- try{
-  const rows=state.waypoints.map(w=>({event_id:state.eventId,waypoint_key:w.key,waypoint_name:w.name,latitude:w.lat,longitude:w.lon,is_enabled:selected.has(w.key),updated_at:new Date().toISOString()}));
-  const {error}=await client.from("navikita_event_geofences").upsert(rows,{onConflict:"event_id,waypoint_key"});
-  if(error)throw error;
-  message.textContent="Konfigurasi geofence berhasil disimpan.";
-  notify("Pengaturan geofence event tersimpan.");
- }catch(error){message.textContent="Belum berhasil: "+error.message}
- finally{button.disabled=false;button.textContent="Simpan"}
-});
+
 $("#navikita-event-waypoints-close")?.addEventListener("click",()=>{$("#navikita-event-waypoints").hidden=true});
 async function navikitaLoadEvents(){
  const list=$("#navikita-event-list");if(list)list.innerHTML='<div class="loading">Memuat katalog event…</div>';
