@@ -152,3 +152,6 @@
 .navikita-geofence-toggle input{width:18px;height:18px;accent-color:#6b7d32;flex:0 0 auto}
 .navikita-geofence-status{color:#777}
 .navikita-geofence-status.is-active{color:#4f7626;font-weight:700}
+
+#navikita-event-form-message{white-space:normal;overflow-wrap:anywhere}
+#navikita-event-form-message:not(:empty){padding:10px 12px;border-radius:8px;background:#fff7e8;color:#704b00}
