@@ -580,6 +580,15 @@ function navikitaRenderEvents(){
  const list=$("#navikita-event-list");
  if(!rows.length){list.innerHTML='<div class="empty-list">'+(navikitaEvents.length?'Tidak ada event yang cocok dengan pencarian.':'Belum ada event. Klik “Tambah event” untuk mulai mengisi katalog.')+'</div>';return}
  list.innerHTML=rows.map(e=>'<article class="product-row navikita-event-row"><img class="product-thumb" src="'+escapeHtml(navikitaEventPublicUrl(e.thumbnail_path)||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="product-name">'+escapeHtml(e.name)+'</div><div class="product-meta">'+escapeHtml([e.subtitle,e.location,e.gpx_path?"GPX tersedia":"GPX belum diunggah"].filter(Boolean).join(" · "))+'</div></div><span class="status '+(e.is_published?'live':'')+'">'+(e.is_published?'Dipublikasikan':'Draft')+'</span><div class="row-actions"><button type="button" class="small-button" data-event-waypoints="'+e.id+'" '+(e.gpx_path?"":"disabled title=\'Event belum memiliki GPX\'")+'>Waypoint</button><button type="button" class="small-button" data-event-edit="'+e.id+'">Edit</button><button type="button" class="small-button delete" data-event-delete="'+e.id+'">Hapus</button></div></article>').join("");
+ list.querySelectorAll("[data-event-edit]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const record=navikitaEvents.find(item=>item.id===button.dataset.eventEdit);
+   if(!record){notify("Data event tidak ditemukan. Muat ulang katalog.");return}
+   try{navikitaOpenEventDialog(record)}
+   catch(error){console.error("Gagal membuka editor event:",error);notify("Editor event gagal dibuka: "+error.message)}
+  });
+ });
+
 }
 function navikitaEventWaypointKey(w){
  const normalized=w.name.trim().toLocaleLowerCase("id-ID").replace(/\\s+/g," ");
@@ -717,14 +726,8 @@ $("#navikita-event-image")?.addEventListener("change",()=>{
 $("#navikita-event-search")?.addEventListener("input",navikitaRenderEvents);
 $("#navikita-event-status")?.addEventListener("change",navikitaRenderEvents);
 $("#navikita-event-list")?.addEventListener("click",async e=>{
- const waypoints=e.target.closest("[data-event-waypoints]"),edit=e.target.closest("[data-event-edit]"),del=e.target.closest("[data-event-delete]");
+ const waypoints=e.target.closest("[data-event-waypoints]"),del=e.target.closest("[data-event-delete]");
  if(waypoints){await navikitaShowEventWaypoints(waypoints.dataset.eventWaypoints);return}
- if(edit){
-  const record=navikitaEvents.find(x=>x.id===edit.dataset.eventEdit);
-  if(!record){notify("Data event tidak ditemukan. Muat ulang katalog.");return}
-  try{navikitaOpenEventDialog(record)}catch(err){console.error("Gagal membuka editor event:",err);notify("Editor event gagal dibuka: "+err.message)}
-  return;
- }
  if(del){
   const record=navikitaEvents.find(x=>x.id===del.dataset.eventDelete);if(!record||!confirm('Hapus event "'+record.name+'"?'))return;
   const {error}=await client.from("navikita_events").delete().eq("id",record.id);
@@ -734,18 +737,6 @@ $("#navikita-event-list")?.addEventListener("click",async e=>{
  }
 });
  
-// Reliable Edit-event handler: capture clicks before row-level delegation.
-document.addEventListener("click",event=>{
- const button=event.target.closest("#navikita-event-list [data-event-edit]");
- if(!button)return;
- event.preventDefault();
- event.stopPropagation();
- const record=navikitaEvents.find(item=>item.id===button.dataset.eventEdit);
- if(!record){notify("Data event tidak ditemukan. Muat ulang katalog.");return}
- try{navikitaOpenEventDialog(record)}
- catch(error){console.error("Gagal membuka editor event:",error);notify("Editor event gagal dibuka: "+error.message)}
-},true);
-
 // NAVIKITA application visual manager
 const NAVIKITA_APP_MEDIA_BUCKET="navikita-app-media";
 const navikitaAppMediaState={records:{},files:{},previewUrls:{}};
