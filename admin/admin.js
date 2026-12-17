@@ -734,6 +734,18 @@ $("#navikita-event-list")?.addEventListener("click",async e=>{
  }
 });
  
+// Reliable Edit-event handler: capture clicks before row-level delegation.
+document.addEventListener("click",event=>{
+ const button=event.target.closest("#navikita-event-list [data-event-edit]");
+ if(!button)return;
+ event.preventDefault();
+ event.stopPropagation();
+ const record=navikitaEvents.find(item=>item.id===button.dataset.eventEdit);
+ if(!record){notify("Data event tidak ditemukan. Muat ulang katalog.");return}
+ try{navikitaOpenEventDialog(record)}
+ catch(error){console.error("Gagal membuka editor event:",error);notify("Editor event gagal dibuka: "+error.message)}
+},true);
+
 // NAVIKITA application visual manager
 const NAVIKITA_APP_MEDIA_BUCKET="navikita-app-media";
 const navikitaAppMediaState={records:{},files:{},previewUrls:{}};
