@@ -579,8 +579,37 @@ function navikitaRenderEvents(){
  $("#event-stat-draft").textContent=navikitaEvents.filter(e=>!e.is_published).length;
  const list=$("#navikita-event-list");
  if(!rows.length){list.innerHTML='<div class="empty-list">'+(navikitaEvents.length?'Tidak ada event yang cocok dengan pencarian.':'Belum ada event. Klik “Tambah event” untuk mulai mengisi katalog.')+'</div>';return}
- list.innerHTML=rows.map(e=>'<article class="product-row navikita-event-row"><img class="product-thumb" src="'+escapeHtml(navikitaEventPublicUrl(e.thumbnail_path)||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="product-name">'+escapeHtml(e.name)+'</div><div class="product-meta">'+escapeHtml([e.subtitle,e.location,e.gpx_path?"GPX tersedia":"GPX belum diunggah"].filter(Boolean).join(" · "))+'</div></div><span class="status '+(e.is_published?'live':'')+'">'+(e.is_published?'Dipublikasikan':'Draft')+'</span><div class="row-actions"><button type="button" class="small-button" data-event-edit="'+e.id+'">Edit</button><button type="button" class="small-button delete" data-event-delete="'+e.id+'">Hapus</button></div></article>').join("");
+ list.innerHTML=rows.map(e=>'<article class="product-row navikita-event-row"><img class="product-thumb" src="'+escapeHtml(navikitaEventPublicUrl(e.thumbnail_path)||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="product-name">'+escapeHtml(e.name)+'</div><div class="product-meta">'+escapeHtml([e.subtitle,e.location,e.gpx_path?"GPX tersedia":"GPX belum diunggah"].filter(Boolean).join(" · "))+'</div></div><span class="status '+(e.is_published?'live':'')+'">'+(e.is_published?'Dipublikasikan':'Draft')+'</span><div class="row-actions"><button type="button" class="small-button" data-event-waypoints="'+e.id+'" '+(e.gpx_path?"":"disabled title=\'Event belum memiliki GPX\'")+'>Waypoint</button><button type="button" class="small-button" data-event-edit="'+e.id+'">Edit</button><button type="button" class="small-button delete" data-event-delete="'+e.id+'">Hapus</button></div></article>').join("");
 }
+async function navikitaShowEventWaypoints(eventId){
+ const panel=$("#navikita-event-waypoints"),box=$("#navikita-event-waypoints-list");
+ const record=navikitaEvents.find(x=>x.id===eventId);
+ if(!record){notify("Data event tidak ditemukan. Muat ulang katalog.");return}
+ panel.hidden=false;
+ $("#navikita-event-waypoints-title").textContent="Waypoint — "+record.name;
+ $("#navikita-event-waypoints-meta").textContent="Membaca daftar waypoint dari GPX event";
+ box.innerHTML='<div class="loading">Membaca waypoint dari file GPX…</div>';
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ try{
+  if(!record.gpx_path)throw new Error("Event ini belum memiliki file GPX.");
+  const response=await fetch(navikitaEventPublicUrl(record.gpx_path),{cache:"no-store"});
+  if(!response.ok)throw new Error("File GPX tidak dapat diakses (HTTP "+response.status+").");
+  const xml=new DOMParser().parseFromString(await response.text(),"application/xml");
+  if(xml.querySelector("parsererror"))throw new Error("Format file GPX tidak valid.");
+  const waypoints=[...xml.getElementsByTagNameNS("*","wpt")].map((w,i)=>{
+   const name=w.getElementsByTagNameNS("*","name")[0]?.textContent?.trim()||("Waypoint "+(i+1));
+   const lat=Number(w.getAttribute("lat")),lon=Number(w.getAttribute("lon"));
+   if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+   return {name,lat,lon};
+  }).filter(Boolean);
+  $("#navikita-event-waypoints-meta").textContent=waypoints.length+" waypoint ditemukan · "+record.name;
+  box.innerHTML=waypoints.length?waypoints.map((w,i)=>'<div class="navikita-waypoint-row navikita-event-waypoint-row"><span class="navikita-waypoint-index">'+(i+1)+'</span><span class="navikita-waypoint-name">'+escapeHtml(w.name)+'<small>'+w.lat.toFixed(6)+', '+w.lon.toFixed(6)+'</small></span><span class="status">GPX</span></div>').join(""):'<div class="empty-list">Tidak ada waypoint (wpt) di file GPX event ini.</div>';
+ }catch(error){
+  $("#navikita-event-waypoints-meta").textContent=record.name;
+  box.innerHTML='<div class="empty-list">Gagal membaca waypoint: '+escapeHtml(error.message)+'</div>';
+ }
+}
+$("#navikita-event-waypoints-close")?.addEventListener("click",()=>{$("#navikita-event-waypoints").hidden=true});
 async function navikitaLoadEvents(){
  const list=$("#navikita-event-list");if(list)list.innerHTML='<div class="loading">Memuat katalog event…</div>';
  const {data,error}=await client.from("navikita_events").select("*").order("sort_order").order("created_at",{ascending:false});
@@ -656,7 +685,8 @@ $("#navikita-event-image")?.addEventListener("change",()=>{
 $("#navikita-event-search")?.addEventListener("input",navikitaRenderEvents);
 $("#navikita-event-status")?.addEventListener("change",navikitaRenderEvents);
 $("#navikita-event-list")?.addEventListener("click",async e=>{
- const edit=e.target.closest("[data-event-edit]"),del=e.target.closest("[data-event-delete]");
+ const waypoints=e.target.closest("[data-event-waypoints]"),edit=e.target.closest("[data-event-edit]"),del=e.target.closest("[data-event-delete]");
+ if(waypoints){await navikitaShowEventWaypoints(waypoints.dataset.eventWaypoints);return}
  if(edit){
   const record=navikitaEvents.find(x=>x.id===edit.dataset.eventEdit);
   if(!record){notify("Data event tidak ditemukan. Muat ulang katalog.");return}
