@@ -580,6 +580,23 @@ function navikitaRenderEvents(){
  const list=$("#navikita-event-list");
  if(!rows.length){list.innerHTML='<div class="empty-list">'+(navikitaEvents.length?'Tidak ada event yang cocok dengan pencarian.':'Belum ada event. Klik “Tambah event” untuk mulai mengisi katalog.')+'</div>';return}
  list.innerHTML=rows.map(e=>'<article class="product-row navikita-event-row"><img class="product-thumb" src="'+escapeHtml(navikitaEventPublicUrl(e.thumbnail_path)||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><div class="product-name">'+escapeHtml(e.name)+'</div><div class="product-meta">'+escapeHtml([e.subtitle,e.location,e.gpx_path?"GPX tersedia":"GPX belum diunggah"].filter(Boolean).join(" · "))+'</div></div><span class="status '+(e.is_published?'live':'')+'">'+(e.is_published?'Dipublikasikan':'Draft')+'</span><div class="row-actions"><button type="button" class="small-button" data-event-waypoints="'+e.id+'" '+(e.gpx_path?"":"disabled title=\'Event belum memiliki GPX\'")+'>Waypoint</button><button type="button" class="small-button" data-event-edit="'+e.id+'">Edit</button><button type="button" class="small-button delete" data-event-delete="'+e.id+'">Hapus</button></div></article>').join("");
+ list.querySelectorAll("[data-event-edit]").forEach(button=>button.addEventListener("click",()=>{
+  const record=navikitaEvents.find(item=>item.id===button.dataset.eventEdit);
+  if(!record){notify("Data event tidak ditemukan. Muat ulang katalog.");return}
+  try{navikitaOpenEventDialog(record)}catch(error){console.error(error);notify("Editor event gagal dibuka: "+error.message)}
+ }));
+ list.querySelectorAll("[data-event-waypoints]").forEach(button=>button.addEventListener("click",async()=>{
+  await navikitaShowEventWaypoints(button.dataset.eventWaypoints);
+ }));
+ list.querySelectorAll("[data-event-delete]").forEach(button=>button.addEventListener("click",async()=>{
+  const record=navikitaEvents.find(item=>item.id===button.dataset.eventDelete);
+  if(!record||!confirm('Hapus event "'+record.name+'"?'))return;
+  const {error}=await client.from("navikita_events").delete().eq("id",record.id);
+  if(error){notify("Gagal menghapus event: "+error.message);return}
+  const paths=[record.thumbnail_path,record.gpx_path].filter(Boolean);
+  if(paths.length){const {error:storageError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).remove(paths);if(storageError)console.warn("File event belum terhapus:",storageError.message)}
+  notify("Event dihapus.");await navikitaLoadEvents();
+ }));
  list.querySelectorAll("[data-event-edit]").forEach(button=>{
   button.addEventListener("click",()=>{
    const record=navikitaEvents.find(item=>item.id===button.dataset.eventEdit);
@@ -715,8 +732,11 @@ async function navikitaSaveEvent(e){
 }
 $("#navikita-event-add")?.addEventListener("click",()=>navikitaOpenEventDialog());
 $("#navikita-event-form")?.addEventListener("submit",navikitaSaveEvent);
-$("#navikita-event-close")?.addEventListener("click",()=>$("#navikita-event-dialog").close());
-$("#navikita-event-cancel")?.addEventListener("click",()=>$("#navikita-event-dialog").close());
+const navikitaEventDialog=$("#navikita-event-dialog");
+const navikitaCloseEventDialog=()=>{if(navikitaEventDialog?.open)navikitaEventDialog.close();};
+$("#navikita-event-close")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();navikitaCloseEventDialog();});
+$("#navikita-event-cancel")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();navikitaCloseEventDialog();});
+navikitaEventDialog?.addEventListener("click",event=>{if(event.target===navikitaEventDialog)navikitaCloseEventDialog();});
 $("#navikita-event-gpx")?.addEventListener("change",()=>{const file=$("#navikita-event-gpx").files?.[0];if(!file)return;navikitaEventGpxFile=file;$("#navikita-event-gpx-current").textContent="File dipilih: "+file.name;});
 $("#navikita-event-image")?.addEventListener("change",()=>{
  const file=$("#navikita-event-image").files?.[0];if(!file)return;
@@ -725,17 +745,7 @@ $("#navikita-event-image")?.addEventListener("change",()=>{
 });
 $("#navikita-event-search")?.addEventListener("input",navikitaRenderEvents);
 $("#navikita-event-status")?.addEventListener("change",navikitaRenderEvents);
-$("#navikita-event-list")?.addEventListener("click",async e=>{
- const waypoints=e.target.closest("[data-event-waypoints]"),del=e.target.closest("[data-event-delete]");
- if(waypoints){await navikitaShowEventWaypoints(waypoints.dataset.eventWaypoints);return}
- if(del){
-  const record=navikitaEvents.find(x=>x.id===del.dataset.eventDelete);if(!record||!confirm('Hapus event "'+record.name+'"?'))return;
-  const {error}=await client.from("navikita_events").delete().eq("id",record.id);
-  if(error){notify("Gagal menghapus event: "+error.message);return}
-  const paths=[record.thumbnail_path,record.gpx_path].filter(Boolean);if(paths.length){const {error:storageError}=await client.storage.from(NAVIKITA_EVENT_BUCKET).remove(paths);if(storageError)console.warn("File event belum terhapus:",storageError.message)}
-  notify("Event dihapus.");await navikitaLoadEvents();
- }
-});
+
  
 // NAVIKITA application visual manager
 const NAVIKITA_APP_MEDIA_BUCKET="navikita-app-media";
