@@ -481,7 +481,7 @@ async function navikitaSaveCatalog(e){
    await navikitaLoadRoutes(mountainId,id);message.textContent="Data jalur berhasil disimpan.";
   }
   notify(kind==="mountain"?"Data gunung tersimpan.":"Data jalur tersimpan.");setTimeout(()=>$("#navikita-catalog-dialog").close(),450);
- }catch(err){message.textContent="Belum berhasil: "+err.message}
+ }catch(err){const detail=err?.message||String(err);message.textContent="GAGAL MENYIMPAN: "+detail;console.error("NAVIKITA event save failed:",err);notify("Gagal menyimpan event: "+detail)}
  finally{button.disabled=false;button.textContent="Simpan"}
 }
 async function navikitaDeleteCatalog(kind){
@@ -743,7 +743,15 @@ async function navikitaSaveEvent(e){
  finally{button.disabled=false;button.textContent="Simpan event"}
 }
 $("#navikita-event-add")?.addEventListener("click",()=>navikitaOpenEventDialog());
-$("#navikita-event-form")?.addEventListener("submit",navikitaSaveEvent);
+// Event save is handled by a direct click listener to avoid native dialog form submission.
+document.addEventListener("click",event=>{
+ const button=event.target.closest("#navikita-event-save");
+ if(!button)return;
+ event.preventDefault();
+ event.stopPropagation();
+ event.stopImmediatePropagation();
+ navikitaSaveEvent({preventDefault(){}});
+},true);
 $("#navikita-event-close")?.addEventListener("click",()=>$("#navikita-event-dialog")?.close());
 $("#navikita-event-cancel")?.addEventListener("click",()=>$("#navikita-event-dialog")?.close());
 
