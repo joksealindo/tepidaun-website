@@ -220,8 +220,8 @@
   </dialog>
 
   <dialog id="navikita-event-dialog" class="product-dialog">
-    <form id="navikita-event-form" method="dialog">
-      <div class="dialog-heading"><div><p class="eyebrow">KATALOG EVENT NAVIKITA</p><h2 id="navikita-event-dialog-title">Tambah event</h2></div><button type="submit" formmethod="dialog" id="navikita-event-close" class="close-button" aria-label="Tutup">×</button></div>
+    <form id="navikita-event-form" method="post">
+      <div class="dialog-heading"><div><p class="eyebrow">KATALOG EVENT NAVIKITA</p><h2 id="navikita-event-dialog-title">Tambah event</h2></div><button type="button" id="navikita-event-close" class="close-button" aria-label="Tutup">×</button></div>
       <input id="navikita-event-id" type="hidden">
       <div class="form-grid">
         <label class="full">Nama event<input id="navikita-event-name" required maxlength="140" placeholder="Contoh: Pumarun 2027"></label>
@@ -242,7 +242,7 @@
         <label class="publish-toggle"><input id="navikita-event-published" type="checkbox"> Publikasikan ke katalog NAVIKITA</label>
       </div>
       <p id="navikita-event-form-message" class="message" role="status"></p>
-      <div class="dialog-actions"><button type="submit" formmethod="dialog" id="navikita-event-cancel" class="button subtle">Batal</button><button id="navikita-event-save" type="submit" class="button primary">Simpan event</button></div>
+      <div class="dialog-actions"><button type="button" id="navikita-event-cancel" class="button subtle">Batal</button><button id="navikita-event-save" type="submit" class="button primary">Simpan event</button></div>
     </form>
   </dialog>
   <dialog id="payment-dialog" class="product-dialog payment-dialog">
@@ -253,6 +253,6 @@
     <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261217-7"></script>
+  <script src="admin.js?v=20261217-8"></script>
 </body>
 </html>
