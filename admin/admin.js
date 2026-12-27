@@ -636,10 +636,14 @@ async function navikitaShowEventWaypoints(eventId){
    .select("waypoint_key,is_enabled").eq("event_id",eventId);
   if(configError)throw configError;
   const enabled=new Map((configs||[]).map(x=>[x.waypoint_key,!!x.is_enabled]));
+  const trackPoints=[...xml.getElementsByTagNameNS("*","trkpt")];
+  const lastTrackPoint=trackPoints[trackPoints.length-1];
+  const defaultFinishLat=record.finish_latitude ?? (lastTrackPoint?Number(lastTrackPoint.getAttribute("lat")):null);
+  const defaultFinishLon=record.finish_longitude ?? (lastTrackPoint?Number(lastTrackPoint.getAttribute("lon")):null);
   navikitaEventWaypointState={eventId,record,waypoints};
   $("#navikita-event-waypoints-meta").textContent=waypoints.length+" waypoint ditemukan · "+record.name;
   box.innerHTML=waypoints.length
-   ?waypoints.map((w,i)=>'<div class="navikita-event-waypoint-row navikita-geofence-row"><span class="navikita-waypoint-index">'+(i+1)+'</span><span class="navikita-waypoint-name">'+escapeHtml(w.name)+'<small>'+w.lat.toFixed(6)+', '+w.lon.toFixed(6)+'</small></span><label class="navikita-geofence-toggle"><input type="checkbox" data-geofence-key="'+escapeHtml(w.key)+'" '+(enabled.get(w.key)?"checked":"")+'><span class="navikita-geofence-status">'+(enabled.get(w.key)?"Geofence aktif":"Geofence nonaktif")+'</span></label></div>').join("")
+   ?'<div class="navikita-finish-config"><div class="editor-heading"><div><strong>Konfigurasi garis finish</strong><span class="optional">Finish baru aktif setelah waypoint pemicu terlewati.</span></div></div><label>Waypoint pemicu finish<select id="navikita-finish-trigger"><option value="">Pilih waypoint pemicu</option>'+waypoints.map(w=>'<option value="'+escapeHtml(w.key)+'" '+(record.finish_trigger_waypoint_key===w.key?"selected":"")+'>'+escapeHtml(w.name)+'</option>').join("")+'</select></label><div class="form-grid"><label>Latitude finish<input id="navikita-finish-latitude" type="number" step="0.000001" min="-90" max="90" value="'+(Number.isFinite(Number(defaultFinishLat))?Number(defaultFinishLat):"")+'"></label><label>Longitude finish<input id="navikita-finish-longitude" type="number" step="0.000001" min="-180" max="180" value="'+(Number.isFinite(Number(defaultFinishLon))?Number(defaultFinishLon):"")+'"></label><label>Radius finish (meter)<input id="navikita-finish-radius" type="number" min="5" max="200" step="1" value="'+(record.finish_radius_meters||30)+'"></label></div><p class="optional">Titik awal dan finish boleh sama. Sistem akan menunggu peserta melewati waypoint pemicu, keluar dari radius finish, lalu masuk kembali.</p></div>'+waypoints.map((w,i)=>'<div class="navikita-event-waypoint-row navikita-geofence-row"><span class="navikita-waypoint-index">'+(i+1)+'</span><span class="navikita-waypoint-name">'+escapeHtml(w.name)+'<small>'+w.lat.toFixed(6)+', '+w.lon.toFixed(6)+'</small></span><label class="navikita-geofence-toggle"><input type="checkbox" data-geofence-key="'+escapeHtml(w.key)+'" '+(enabled.get(w.key)?"checked":"")+'><span class="navikita-geofence-status">'+(enabled.get(w.key)?"Geofence aktif":"Geofence nonaktif")+'</span></label></div>').join("")
     +'<div class="navikita-geofence-actions"><span class="optional" id="navikita-geofence-message">Status geofence belum diubah.</span><button type="button" class="button primary" id="navikita-geofence-save">Simpan</button></div>'
    :'<div class="empty-list">Tidak ada waypoint (wpt) di file GPX event ini.</div>';
   box.querySelectorAll("[data-geofence-key]").forEach(input=>{
@@ -657,14 +661,34 @@ async function navikitaShowEventWaypoints(eventId){
    if(!state||!state.waypoints.length)return;
    const message=$("#navikita-geofence-message");
    const selected=new Set([...box.querySelectorAll("[data-geofence-key]:checked")].map(input=>input.dataset.geofenceKey));
+   const triggerKey=$("#navikita-finish-trigger")?.value||null;
+   const finishLatRaw=$("#navikita-finish-latitude")?.value.trim()||"";
+   const finishLonRaw=$("#navikita-finish-longitude")?.value.trim()||"";
+   const finishRadius=Number($("#navikita-finish-radius")?.value||30);
+   const finishLat=finishLatRaw===""?null:Number(finishLatRaw);
+   const finishLon=finishLonRaw===""?null:Number(finishLonRaw);
+   if(triggerKey&&!selected.has(triggerKey)){message.textContent="Aktifkan geofence waypoint pemicu terlebih dahulu.";return}
+   if((finishLat===null)!==(finishLon===null)|| (finishLat!==null&&(!Number.isFinite(finishLat)||finishLat < -90||finishLat > 90)) || (finishLon!==null&&(!Number.isFinite(finishLon)||finishLon < -180||finishLon > 180))){message.textContent="Koordinat finish tidak valid. Isi latitude dan longitude dengan benar.";return}
+   if(!Number.isInteger(finishRadius)||finishRadius<5||finishRadius>200){message.textContent="Radius finish harus 5–200 meter.";return}
+   if(triggerKey&&finishLat===null){message.textContent="Isi koordinat finish sebelum mengaktifkan pemicu finish.";return}
    saveButton.disabled=true;saveButton.textContent="Menyimpan…";
    message.textContent="Menyimpan konfigurasi geofence…";
    try{
     const rows=state.waypoints.map(w=>({event_id:state.eventId,waypoint_key:w.key,waypoint_name:w.name,latitude:w.lat,longitude:w.lon,is_enabled:selected.has(w.key),updated_at:new Date().toISOString()}));
     const {error}=await client.from("navikita_event_geofences").upsert(rows,{onConflict:"event_id,waypoint_key"});
     if(error)throw error;
-    message.textContent="Konfigurasi geofence berhasil disimpan.";
-    notify("Pengaturan geofence event tersimpan.");
+    const {error:finishError}=await client.from("navikita_events").update({
+     finish_trigger_waypoint_key:triggerKey,
+     finish_latitude:finishLat,
+     finish_longitude:finishLon,
+     finish_radius_meters:finishRadius,
+     updated_at:new Date().toISOString()
+    }).eq("id",state.eventId);
+    if(finishError)throw finishError;
+    const eventRecord=navikitaEvents.find(item=>item.id===state.eventId);
+    if(eventRecord)Object.assign(eventRecord,{finish_trigger_waypoint_key:triggerKey,finish_latitude:finishLat,finish_longitude:finishLon,finish_radius_meters:finishRadius});
+    message.textContent="Konfigurasi waypoint dan finish berhasil disimpan.";
+    notify("Pengaturan geofence dan garis finish event tersimpan.");
    }catch(error){
     message.textContent="Gagal menyimpan: "+error.message;
     console.error("Gagal menyimpan konfigurasi geofence:",error);
