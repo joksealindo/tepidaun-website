@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff7ef">
+  <title>Buka Perjalanan NAVIKITA</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#fff7ef;color:#202124;font-family:Arial,sans-serif}
+    main{width:min(100%,440px);padding:30px 24px;background:#fff;border-radius:24px;box-shadow:0 12px 40px #5a35151a;text-align:center}
+    img{width:76px;height:76px;object-fit:contain;margin-bottom:12px}h1{font-size:23px;margin:8px 0 12px}p{color:#6f7378;line-height:1.55;margin:0 0 22px}
+    a{display:block;text-decoration:none;border-radius:14px;padding:15px 18px;font-weight:700}
+    .open{background:#f47721;color:#fff}.web{margin-top:10px;color:#555;background:#f3f4f5}
+    #status{font-size:13px;margin-top:18px;color:#777}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="../../assets/logo/logo-tepidaun.png" alt="NAVIKITA">
+    <h1>Buka perjalanan di NAVIKITA</h1>
+    <p id="description">Tautan ini akan membuka detail perjalanan yang dibagikan melalui aplikasi NAVIKITA.</p>
+    <a id="open-app" class="open" href="#">Buka di aplikasi NAVIKITA</a>
+    <a class="web" href="../">Jelajahi perjalanan publik di web</a>
+    <div id="status" role="status"></div>
+  </main>
+  <script>
+    (() => {
+      const id = new URLSearchParams(location.search).get("id") || "";
+      const valid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+      const button = document.getElementById("open-app");
+      const status = document.getElementById("status");
+      if (!valid) {
+        button.hidden = true;
+        document.getElementById("description").textContent = "Tautan perjalanan tidak valid atau tidak lengkap.";
+        return;
+      }
+      const deepLink = "navikita://journey/" + encodeURIComponent(id);
+      button.href = deepLink;
+      button.addEventListener("click", () => {
+        status.textContent = "Jika NAVIKITA sudah terpasang, aplikasi akan terbuka. Jika belum, silakan buka NAVIKITA lalu pilih Jelajah.";
+      });
+    })();
+  </script>
+</body>
+</html>
