@@ -315,14 +315,20 @@ $("#product-form").addEventListener("submit",async e=>{
 boot();
 
 $("#forgot-password").addEventListener("click",async()=>{
- const email=$("#email").value.trim();
- if(!email){$("#login-message").textContent="Masukkan alamat email akun admin terlebih dahulu.";$("#email").focus();return;}
- const button=$("#forgot-password");button.disabled=true;button.textContent="Mengirim tautan…";
- const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://joksealindo.github.io/tepidaun-website/admin/"});
- button.disabled=false;button.textContent="Lupa password?";
- $("#login-message").textContent=error?"Tautan belum terkirim: "+error.message:"Tautan reset password dikirim. Buka email dan klik tautannya tanpa mengubah URL.";
+  const email=$("#email").value.trim();
+  if(!email){$("#login-message").textContent="Masukkan alamat email akun admin terlebih dahulu.";$("#email").focus();return;}
+  const button=$("#forgot-password");button.disabled=true;button.textContent="Mengirim tautan…";
+  try {
+    if(!client) throw new Error("Layanan autentikasi tidak termuat. Muat ulang halaman.");
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+    if(error) throw error;
+    $("#login-message").textContent="Permintaan reset diproses. Periksa kotak masuk dan folder spam email Anda.";
+  } catch(error) {
+    $("#login-message").textContent="Reset password gagal: "+(error?.message||"Periksa koneksi dan coba lagi.");
+  } finally {
+    button.disabled=false;button.textContent="Lupa password?";
+  }
 });
-
 
 // Verifikasi pembayaran Tepinatura
 let paymentOrders=[];
