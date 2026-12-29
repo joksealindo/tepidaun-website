@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f6"><title>Live Event — NAVIKITA</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f7f7f6;--paper:#fff;--ink:#24231f;--muted:#77756f;--line:#e7e5e1;--olive:#616d2e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{padding:20px clamp(18px,4vw,48px);background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-1px;text-decoration:none;color:var(--ink)}.brand span{font-weight:400}
+main{max-width:1180px;margin:auto;padding:28px 18px 55px}.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:700;color:#858278;margin:0 0 9px}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.2px;margin:0 0 7px}.muted{color:var(--muted);line-height:1.55;font-size:13px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0}.toolbar select,.toolbar button{font:inherit;border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:#fff;color:var(--ink)}
+.toolbar select{min-width:min(100%,280px)}.toolbar button{background:var(--olive);color:#fff;border-color:var(--olive);font-weight:650}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px}.stat span{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.stat strong{font-size:23px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:14px;align-items:start}#map{height:570px;border-radius:13px;border:1px solid var(--line);background:#ecebe6;z-index:1}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.panel h2{font-size:15px;margin:0 0 12px}.participants{display:grid;gap:8px;max-height:510px;overflow:auto}.participant{border:1px solid var(--line);border-radius:9px;padding:11px;display:grid;gap:5px}.participant strong{font-size:13px}.participant small{color:var(--muted);font-size:10px}
+.notice{padding:13px 15px;border-radius:9px;background:#eeede8;color:#656258;font-size:12px;line-height:1.5;margin:14px 0}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:25px 12px}
+@media(max-width:760px){header{padding:15px 17px}.layout{grid-template-columns:1fr}#map{height:430px}.participants{max-height:300px}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:20px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../">tepi<span>daun</span></a><span class="eyebrow">NAVIKITA · LIVE EVENT</span></header>
+<main>
+<p class="eyebrow">PEMANTAUAN PUBLIK</p><h1 id="event-title">Live Event NAVIKITA</h1>
+<p class="muted">Pantau posisi peserta yang menyetujui berbagi lokasi. Pembaruan ditampilkan dengan jeda untuk menjaga privasi peserta.</p>
+<div class="toolbar"><label for="event-select" class="eyebrow">PILIH EVENT</label><select id="event-select"><option value="">Memuat event…</option></select><button id="refresh" type="button">↻ Perbarui</button></div>
+<div class="stats"><div class="stat"><span>Peserta terpantau</span><strong id="participant-count">—</strong></div><div class="stat"><span>Status siaran</span><strong id="live-status">—</strong></div><div class="stat"><span>Pembaruan terakhir</span><strong id="last-update">—</strong></div></div>
+<div class="layout"><div><div id="map" aria-label="Peta posisi peserta"></div><div class="notice" id="notice">Memuat data Live Event…</div></div><aside class="panel"><h2>Peserta terpantau</h2><div id="participants" class="participants"><p class="muted">Menunggu data…</p></div></aside></div>
+</main><footer>Lokasi hanya ditampilkan selama sesi event aktif dan persetujuan berbagi lokasi masih berlaku.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SUPABASE_URL="https://woiwusrwbrsrabswjxal.supabase.co";
+const ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE";
+const $=s=>document.querySelector(s),map=L.map("map").setView([-7.4,110.2],10);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+let markers=[],selectedEvent=new URLSearchParams(location.search).get("event_id")||"",timer=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function clearMarkers(){markers.forEach(m=>map.removeLayer(m));markers=[]}
+async function loadEvents(){
+ const res=await fetch(SUPABASE_URL+"/rest/v1/navikita_events?select=id,name&is_published=eq.true&live_enabled=eq.true&order=sort_order.asc",{headers:{apikey:ANON_KEY,Authorization:"Bearer "+ANON_KEY}});
+ if(!res.ok)throw new Error("Daftar event publik gagal dimuat.");
+ const events=await res.json(),select=$("#event-select");
+ select.innerHTML=events.length?events.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join(""):'<option value="">Belum ada Live Event aktif</option>';
+ if(selectedEvent&&events.some(e=>e.id===selectedEvent))select.value=selectedEvent;else selectedEvent=select.value||"";
+ select.addEventListener("change",()=>{selectedEvent=select.value;const u=new URL(location.href);if(selectedEvent)u.searchParams.set("event_id",selectedEvent);else u.searchParams.delete("event_id");history.replaceState({}, "",u);refreshFeed()});
+}
+async function refreshFeed(){
+ if(!selectedEvent){$("#event-title").textContent="Belum ada Live Event aktif";$("#notice").textContent="Panitia belum mengaktifkan siaran publik untuk event mana pun.";$("#participant-count").textContent="0";$("#live-status").textContent="NONAKTIF";$("#participants").innerHTML='<p class="muted">Belum ada event yang disiarkan.</p>';clearMarkers();return}
+ $("#notice").textContent="Memperbarui posisi peserta…";
+ const res=await fetch(SUPABASE_URL+"/functions/v1/public-event-live?event_id="+encodeURIComponent(selectedEvent),{headers:{apikey:ANON_KEY}});
+ if(!res.ok)throw new Error("Data Live Event belum dapat dimuat (HTTP "+res.status+").");
+ const data=await res.json();
+ $("#event-title").textContent=data.event?.name||"Live Event NAVIKITA";
+ $("#participant-count").textContent=data.participant_count??data.participants?.length??0;
+ $("#live-status").textContent=data.event?"AKTIF":"NONAKTIF";
+ $("#last-update").textContent=new Date(data.generated_at||Date.now()).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ const people=data.participants||[];$("#participants").innerHTML=people.length?people.map((p,i)=>'<article class="participant"><strong>'+esc(p.name||("Peserta "+(i+1)))+'</strong><small>Posisi diperbarui '+new Date(p.location_updated_at).toLocaleTimeString("id-ID")+'</small></article>').join(""):'<p class="muted">Belum ada posisi peserta yang memenuhi syarat untuk ditampilkan. Data posisi ditampilkan setelah jeda privasi.</p>';
+ clearMarkers();const bounds=[];
+ people.forEach((p,i)=>{const lat=Number(p.latitude),lon=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;const m=L.marker([lat,lon]).addTo(map).bindPopup("<strong>"+esc(p.name||("Peserta "+(i+1)))+"</strong>");markers.push(m);bounds.push([lat,lon])});
+ if(bounds.length){if(bounds.length===1)map.setView(bounds[0],15);else map.fitBounds(bounds,{padding:[28,28],maxZoom:15})}
+ $("#notice").textContent=people.length?"Lokasi ditampilkan dengan jeda minimal 20 detik. Sinyal yang lebih lama dari 90 detik tidak ditampilkan.":"Belum ada posisi terbaru yang memenuhi syarat. Ini tidak selalu berarti peserta tidak bergerak.";
+}
+async function safeRefresh(){try{await refreshFeed()}catch(e){$("#notice").textContent=e.message;$("#live-status").textContent="GANGGUAN"}}
+$("#refresh").addEventListener("click",safeRefresh);
+(async()=>{try{await loadEvents();await safeRefresh();timer=setInterval(safeRefresh,15000)}catch(e){$("#notice").textContent=e.message;$("#event-select").innerHTML='<option value="">Gagal memuat event</option>'}})();
+</script>
+</body></html>
