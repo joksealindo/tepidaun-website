@@ -21,47 +21,58 @@ function showRecovery(message=""){
  if(message) $("#recovery-message").textContent=message;
 }
 async function boot(){
- const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
- const recoveryFromLink=hashParams.get("type")==="recovery";
- if(recoveryFromLink) showRecovery("Tautan pemulihan terdeteksi. Silakan buat password baru.");
- const {data:{session},error}=await client.auth.getSession();
- if(recoveryFromLink){
-  if(error) $("#recovery-message").textContent="Sesi pemulihan tidak dapat dibaca. Minta tautan reset password yang baru.";
-  return;
- }
- if(!session || !await verifyAdmin(session)){ if(session) await client.auth.signOut(); showLogin(); return; }
- showApp();
- await loadCatalog();
+ if(!client){showLogin("Layanan autentikasi tidak termuat. Periksa koneksi internet lalu muat ulang halaman.");return;}
+ try {
+  const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
+  const recoveryFromLink=hashParams.get("type")==="recovery";
+  if(recoveryFromLink) showRecovery("Tautan pemulihan terdeteksi. Silakan buat password baru.");
+  const {data:{session},error}=await client.auth.getSession();
+  if(recoveryFromLink){
+   if(error) $("#recovery-message").textContent="Sesi pemulihan tidak dapat dibaca. Minta tautan reset password yang baru.";
+   return;
+  }
+  if(!session || !await verifyAdmin(session)){ if(session) await client.auth.signOut(); showLogin(); return; }
+  showApp();
+  await loadCatalog();
+ } catch(error) { showLogin("Pemeriksaan sesi gagal: "+(error?.message||"Kesalahan tidak diketahui.")); }
 }
 $("#recovery-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const password=$("#new-password").value;
- if(password.length<8){$("#recovery-message").textContent="Password minimal 8 karakter.";return}
- if(password!==$("#confirm-password").value){$("#recovery-message").textContent="Konfirmasi password belum sama.";return}
+ if(password.length<8){$("#recovery-message").textContent="Password minimal 8 karakter.";return;}
+ if(password!==$("#confirm-password").value){$("#recovery-message").textContent="Konfirmasi password belum sama.";return;}
  const button=e.submitter;
- if(button){button.disabled=true;button.textContent="Menyimpan…"}
+ if(button){button.disabled=true;button.textContent="Menyimpan…";}
  $("#recovery-message").textContent="Menyimpan password baru…";
- const {error}=await client.auth.updateUser({password});
- if(error){
-  $("#recovery-message").textContent="Belum berhasil: "+error.message;
-  if(button){button.disabled=false;button.textContent="Simpan password baru"}
-  return;
+ try {
+  if(!client) throw new Error("Layanan autentikasi tidak termuat.");
+  const {error}=await client.auth.updateUser({password});
+  if(error) throw error;
+  history.replaceState(null,document.title,window.location.pathname+window.location.search);
+  $("#recovery-screen").hidden=true;
+  showApp();await loadCatalog();notify("Password baru berhasil disimpan.");
+ } catch(error) {
+  $("#recovery-message").textContent="Belum berhasil: "+(error?.message||"Periksa tautan dan coba lagi.");
+  if(button){button.disabled=false;button.textContent="Simpan password baru";}
  }
- history.replaceState(null,document.title,window.location.pathname+window.location.search);
- $("#recovery-screen").hidden=true;
- showApp();
- await loadCatalog();
- notify("Password baru berhasil disimpan.");
 });
 $("#login-form").addEventListener("submit",async e=>{
- e.preventDefault();$("#login-message").textContent="Memeriksa akun…";
- const {data,error}=await client.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});
- if(error){$("#login-message").textContent="Login belum berhasil. Periksa email dan password, lalu coba lagi.";return}
- if(!await verifyAdmin(data.session)){await client.auth.signOut();showLogin("Akun ini belum memiliki hak administrator. Hubungi pengelola.");return}
- showApp();await loadCatalog();
+ e.preventDefault();
+ const button=$("#login-form button[type=submit]");
+ button.disabled=true;button.textContent="Memeriksa…";
+ $("#login-message").textContent="Memeriksa akun…";
+ try {
+  if(!client) throw new Error("Layanan autentikasi tidak termuat. Muat ulang halaman.");
+  const {data,error}=await client.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});
+  if(error) throw error;
+  if(!await verifyAdmin(data.session)){await client.auth.signOut();showLogin("Password diterima, tetapi akun ini tidak memiliki hak administrator.");return;}
+  showApp();await loadCatalog();
+ } catch(error) {
+  $("#login-message").textContent="Login gagal: "+(error?.message||"Periksa koneksi dan coba lagi.");
+ } finally {button.disabled=false;button.textContent="Masuk ke dashboard";}
 });
 $("#logout-button").addEventListener("click",async()=>{await client.auth.signOut();state.user=null;showLogin("Anda sudah keluar.")});
-client.auth.onAuthStateChange((event,session)=>{
+if(client) client.auth.onAuthStateChange((event,session)=>{
  if(event==="PASSWORD_RECOVERY") showRecovery("Tautan valid. Silakan buat password baru.");
  if(event==="SIGNED_OUT"){state.user=null;showLogin()}
 });
