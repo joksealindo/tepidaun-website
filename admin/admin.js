@@ -69,13 +69,13 @@ function openView(name){
  document.querySelectorAll(".view").forEach(v=>v.hidden=true);
  $("#view-"+name).hidden=false;
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
- $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan",navikita:"NAVIKITA","navikita-media":"NAVIKITA · Tampilan","navikita-events":"NAVIKITA · Katalog Event"})[name]||"Dashboard";
+ $("#page-title").textContent=({overview:"Ringkasan",tepinatura:"Tepinatura",payments:"Verifikasi Pembayaran",orders:"Pesanan",navikita:"NAVIKITA","navikita-media":"NAVIKITA · Tampilan","navikita-events":"NAVIKITA · Katalog Event","navikita-monitoring":"Monitoring Peserta"})[name]||"Dashboard";
  if(name==="tepinatura")renderProducts();
  if(name==="payments")loadPaymentOrders();
  if(name==="orders")loadOrders();
  if(name==="navikita"&&!navikitaState.mountains.length)navikitaLoadMountains();
  if(name==="navikita-media")loadNavikitaAppMedia();
- if(name==="navikita-events")navikitaLoadEvents();
+ if(name==="navikita-events")navikitaLoadEvents();\n if(name==="navikita-monitoring")loadLiveMonitoring();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.open)));
@@ -793,6 +793,39 @@ $("#navikita-event-search")?.addEventListener("input",navikitaRenderEvents);
 $("#navikita-event-status")?.addEventListener("change",navikitaRenderEvents);
 
  
+// NAVIKITA public live event controls and private admin monitoring
+async function loadLiveMonitoring(){
+ const list=$("#live-monitoring-list"),message=$("#live-monitoring-message");
+ if(!list)return;
+ list.innerHTML='<div class="loading">Memuat event dan peserta aktif…</div>';message.textContent="";
+ const {data:events,error}=await client.from("navikita_events").select("id,name,is_published,live_enabled").order("sort_order").order("created_at",{ascending:false});
+ if(error){list.innerHTML='<div class="empty-list">Gagal memuat event.</div>';message.textContent=error.message;return}
+ const rows=events||[];
+ const activeCounts={};
+ let total=0;
+ for(const event of rows){
+  const {count,error:countError}=await client.from("event_sessions").select("id",{count:"exact",head:true}).eq("event_id",event.id).eq("status","active");
+  if(!countError){activeCounts[event.id]=count||0;total+=count||0}else activeCounts[event.id]=null;
+ }
+ $("#live-event-total").textContent=rows.length;
+ $("#live-event-enabled").textContent=rows.filter(e=>e.live_enabled).length;
+ $("#live-participant-total").textContent=total;
+ if(!rows.length){list.innerHTML='<div class="empty-list">Belum ada event di katalog.</div>';return}
+ list.innerHTML=rows.map(e=>'<article class="product-row live-admin-row"><div class="live-admin-event"><div class="product-name">'+escapeHtml(e.name)+'</div><div class="product-meta">'+(e.is_published?'Dipublikasikan':'Belum dipublikasikan')+' · '+(activeCounts[e.id]===null?'Jumlah peserta tidak terbaca':activeCounts[e.id]+' sesi aktif')+'</div><div class="product-meta">'+(e.live_enabled?'Siaran publik aktif':'Siaran publik nonaktif')+'</div></div><span class="status '+(e.live_enabled?'live':'')+'">'+(e.live_enabled?'LIVE':'NONAKTIF')+'</span><button type="button" class="small-button '+(e.live_enabled?'delete':'')+'" data-live-toggle="'+e.id+'" data-live-next="'+(!e.live_enabled)+'" '+(!e.is_published?'disabled title="Publikasikan event terlebih dahulu"':'')+'>'+(e.live_enabled?'Matikan Live':'Aktifkan Live')+'</button></article>').join("");
+ list.querySelectorAll("[data-live-toggle]").forEach(button=>button.addEventListener("click",async()=>{
+  const id=button.dataset.liveToggle,next=button.dataset.liveNext==="true",event=rows.find(x=>x.id===id);
+  if(!event)return;
+  const prompt=next?'Aktifkan siaran lokasi publik untuk event "'+event.name+'"?':'Matikan siaran lokasi publik untuk event "'+event.name+'"?';
+  if(!confirm(prompt))return;
+  button.disabled=true;button.textContent="Menyimpan…";
+  const {error:updateError}=await client.from("navikita_events").update({live_enabled:next}).eq("id",id);
+  if(updateError){message.textContent="Gagal mengubah status Live: "+updateError.message;button.disabled=false;button.textContent=next?"Aktifkan Live":"Matikan Live";return}
+  notify(next?"Siaran Live Event diaktifkan.":"Siaran Live Event dimatikan.");
+  await loadLiveMonitoring();
+ }));
+}
+$("#refresh-live-monitoring")?.addEventListener("click",loadLiveMonitoring);
+
 // NAVIKITA application visual manager
 const NAVIKITA_APP_MEDIA_BUCKET="navikita-app-media";
 const navikitaAppMediaState={records:{},files:{},previewUrls:{}};
