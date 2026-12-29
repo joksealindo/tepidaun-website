@@ -50,7 +50,7 @@
         <button class="nav-item" data-view="payments"><span>▣</span> Verifikasi Pembayaran</button>
         <button class="nav-item" data-view="orders"><span>□</span> Pesanan</button>
         <button class="nav-item" data-view="navikita"><span>⌖</span> NAVIKITA · Katalog Peta</button>
-        <button class="nav-item" data-view="navikita-events"><span>◷</span> NAVIKITA · Katalog Event</button>
+        <button class="nav-item" data-view="navikita-events"><span>◷</span> NAVIKITA · Katalog Event</button>\n        <button class="nav-item" data-view="navikita-monitoring"><span>◎</span> Monitoring Peserta</button>
         <button class="nav-item" data-view="navikita-media"><span>▧</span> NAVIKITA · Tampilan</button>
       </nav>
       <div class="sidebar-bottom">
@@ -138,6 +138,12 @@
           <div id="navikita-event-waypoints-list" class="navikita-waypoint-list"><div class="loading">Memuat waypoint…</div></div>
         </section>
         <p id="navikita-event-message" class="message" role="status"></p>
+      </section>
+      <section id="view-navikita-monitoring" class="view" hidden>
+        <div class="section-intro"><div><p class="eyebrow">NAVIKITA / OPERASIONAL</p><h2>Monitoring peserta.</h2><p class="muted">Atur siaran lokasi publik dan pantau sesi peserta yang sedang aktif. Halaman publik hanya menampilkan posisi yang telah mendapat persetujuan.</p></div><button id="refresh-live-monitoring" class="button subtle" type="button">↻ Perbarui</button></div>
+        <div class="stats-row"><div class="stat-card"><span>Event tersedia</span><strong id="live-event-total">0</strong></div><div class="stat-card"><span>Live aktif</span><strong id="live-event-enabled">0</strong></div><div class="stat-card"><span>Peserta aktif</span><strong id="live-participant-total">0</strong></div></div>
+        <div id="live-monitoring-list" class="product-list"><div class="loading">Memuat monitoring…</div></div>
+        <p id="live-monitoring-message" class="message" role="status"></p>
       </section>
       <section id="view-navikita-media" class="view" hidden>
         <div class="section-intro"><div><p class="eyebrow">PILAR 03 / NAVIGASI</p><h2>Atur tampilan NAVIKITA.</h2><p class="muted">Ganti gambar beranda dan background profil aplikasi. Gambar baru akan digunakan setelah dipublikasikan.</p></div><button id="refresh-navikita-media" class="button subtle">↻ Muat ulang</button></div>
