@@ -86,7 +86,8 @@ function openView(name){
  if(name==="orders")loadOrders();
  if(name==="navikita"&&!navikitaState.mountains.length)navikitaLoadMountains();
  if(name==="navikita-media")loadNavikitaAppMedia();
- if(name==="navikita-events")navikitaLoadEvents();\n if(name==="navikita-monitoring")loadLiveMonitoring();
+ if(name==="navikita-events")navikitaLoadEvents();
+ if(name==="navikita-monitoring")loadLiveMonitoring();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.open)));
