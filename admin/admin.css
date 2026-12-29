@@ -155,3 +155,9 @@
 
 #navikita-event-form-message{white-space:normal;overflow-wrap:anywhere}
 #navikita-event-form-message:not(:empty){padding:10px 12px;border-radius:8px;background:#fff7e8;color:#704b00}
+
+/* NAVIKITA live event monitoring */
+.live-admin-row{grid-template-columns:minmax(0,1fr) auto auto;gap:14px}
+.live-admin-event{min-width:0;display:grid;gap:5px}
+.live-admin-row button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:650px){.live-admin-row{grid-template-columns:1fr auto}.live-admin-row .live-admin-event{grid-column:1/-1}.live-admin-row .status{grid-column:1}.live-admin-row button{grid-column:2;grid-row:2}}
