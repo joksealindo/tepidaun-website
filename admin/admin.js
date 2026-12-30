@@ -879,7 +879,7 @@ async function loadEventReport(eventId){
   grouped.get(key).attempts.push({...session,activity:activityMap.get(session.activity_id)||null});
  }
  const participants=[...grouped.values()].map(person=>{
-  const completed=person.attempts.filter(x=>x.status==="completed"&&x.activity?.status==="completed"&&Number.isFinite(Number(x.activity.active_duration_seconds)));
+  const completed=person.attempts.filter(x=>x.status==="completed"&&x.activity?.status==="completed"&&x.activity.active_duration_seconds!==null&&Number.isFinite(Number(x.activity.active_duration_seconds)));
   completed.sort((a,b)=>Number(a.activity.active_duration_seconds)-Number(b.activity.active_duration_seconds)||Number(b.activity.distance_meters||0)-Number(a.activity.distance_meters||0));
   return {...person,best:completed[0]||null};
  }).sort((a,b)=>a.name.localeCompare(b.name,"id"));
@@ -889,14 +889,14 @@ async function loadEventReport(eventId){
  $("#report-finished-count").textContent=finished;
  $("#report-other-count").textContent=rows.length-finished;
  if(!participants.length){table.innerHTML='<div class="empty-list">Belum ada peserta yang masuk ke event ini.</div>';return;}
- table.innerHTML='<table class="data-table"><thead><tr><th>Peserta</th><th>Percobaan</th><th>Hasil terbaik</th><th>Durasi</th><th>Jarak</th><th>Status</th></tr></thead><tbody>'+
+ table.innerHTML='<table class="data-table"><thead><tr><th>Peserta</th><th>Percobaan</th><th>Hasil terbaik</th><th>Durasi</th><th>Jarak</th><th>Elevasi</th><th>Status</th></tr></thead><tbody>'+
  participants.map(person=>{
   const best=person.best,activity=best?.activity;
   const attemptRows=person.attempts.map((x,i)=>{
    const a=x.activity;
    return '<div class="report-attempt"><strong>Percobaan '+(i+1)+'</strong> · '+escapeHtml(x.status)+' · '+reportDate(x.started_at)+' · '+(a?formatReportDuration(a.active_duration_seconds)+' · '+(a.distance_meters==null?"—":(Number(a.distance_meters)/1000).toFixed(2)+" km"):"Belum ada rekaman aktivitas")+'</div>';
   }).join("");
-  return '<tr><td>'+escapeHtml(person.name)+'</td><td>'+person.attempts.length+'</td><td>'+(best?'Percobaan '+(person.attempts.indexOf(best)+1):'—')+'</td><td>'+(activity?formatReportDuration(activity.active_duration_seconds):'—')+'</td><td>'+(activity?.distance_meters==null?'—':(Number(activity.distance_meters)/1000).toFixed(2)+' km')+'</td><td>'+(best?'Selesai':person.attempts.some(x=>x.status==="active")?'Aktif':'Belum ada hasil selesai')+'</td></tr><tr class="report-history-row"><td colspan="6"><details><summary>Lihat '+person.attempts.length+' riwayat percobaan</summary>'+attemptRows+'</details></td></tr>';
+  return '<tr><td>'+escapeHtml(person.name)+'</td><td>'+person.attempts.length+'</td><td>'+(best?'Percobaan '+(person.attempts.indexOf(best)+1):'—')+'</td><td>'+(activity?formatReportDuration(activity.active_duration_seconds):'—')+'</td><td>'+(activity?.distance_meters==null?'—':(Number(activity.distance_meters)/1000).toFixed(2)+' km')+'</td><td>'+(activity?.elevation_gain_meters==null?'—':Math.round(Number(activity.elevation_gain_meters))+' m')+'</td><td>'+(best?'Selesai':person.attempts.some(x=>x.status==="active")?'Aktif':'Belum ada hasil selesai')+'</td></tr><tr class="report-history-row"><td colspan="7"><details><summary>Lihat '+person.attempts.length+' riwayat percobaan</summary>'+attemptRows+'</details></td></tr>';
  }).join("")+'</tbody></table>';
 }
 $("#event-report-select")?.addEventListener("change",e=>loadEventReport(e.target.value));
