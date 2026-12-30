@@ -161,3 +161,17 @@
 .live-admin-event{min-width:0;display:grid;gap:5px}
 .live-admin-row button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:650px){.live-admin-row{grid-template-columns:1fr auto}.live-admin-row .live-admin-event{grid-column:1/-1}.live-admin-row .status{grid-column:1}.live-admin-row button{grid-column:2;grid-row:2}}
+
+
+.report-panel{margin-top:28px;padding:22px;border:1px solid var(--line,#e7e7e7);border-radius:18px;background:var(--surface,#fff)}
+.report-panel>label{display:block;margin:16px 0 7px;font-weight:600}
+.report-panel select{width:100%;max-width:520px;min-height:44px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:#fff;color:inherit}
+.report-stats{margin:18px 0}
+.table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line,#e7e7e7);border-radius:12px}
+.data-table{width:100%;border-collapse:collapse;min-width:720px;font-size:14px}
+.data-table th,.data-table td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line,#eee);vertical-align:top}
+.data-table th{background:var(--soft,#f7f7f7);font-size:12px;color:var(--muted,#777);font-weight:700}
+.report-history-row td{background:#fafafa}
+.report-history-row details summary{cursor:pointer;color:var(--muted,#666);font-size:13px}
+.report-attempt{padding:8px 0;border-bottom:1px dashed #ddd;font-size:13px}
+.report-attempt:last-child{border-bottom:0}
