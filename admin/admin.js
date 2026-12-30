@@ -819,6 +819,12 @@ async function loadLiveMonitoring(){
  const {data:events,error}=await client.from("navikita_events").select("id,name,is_published,live_enabled").order("sort_order").order("created_at",{ascending:false});
  if(error){list.innerHTML='<div class="empty-list">Gagal memuat event.</div>';message.textContent=error.message;return}
  const rows=events||[];
+ const reportSelect=$("#event-report-select");
+ if(reportSelect){
+  const current=reportSelect.value;
+  reportSelect.innerHTML='<option value="">Pilih event untuk melihat laporan</option>'+rows.map(e=>'<option value="'+escapeHtml(e.id)+'">'+escapeHtml(e.name)+'</option>').join("");
+  if(rows.some(e=>e.id===current))reportSelect.value=current;
+ }
  const activeCounts={};
  let total=0;
  for(const event of rows){
@@ -842,6 +848,59 @@ async function loadLiveMonitoring(){
   await loadLiveMonitoring();
  }));
 }
+
+function formatReportDuration(seconds){
+ if(seconds===null||seconds===undefined||!Number.isFinite(Number(seconds)))return "—";
+ const total=Math.max(0,Math.round(Number(seconds))),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;
+ return h?h+" j "+m+" m":m?m+" m "+sec+" dtk":sec+" dtk";
+}
+function reportDate(value){
+ if(!value)return "—";
+ return new Date(value).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
+}
+async function loadEventReport(eventId){
+ const table=$("#event-report-table"),message=$("#event-report-message");
+ if(!eventId){table.innerHTML='<div class="empty-list">Pilih event untuk memuat laporan.</div>';["unique","attempt","finished","other"].forEach(k=>$("#report-"+k+"-count").textContent="0");return;}
+ table.innerHTML='<div class="loading">Memuat seluruh percobaan peserta…</div>';message.textContent="";
+ const {data:sessions,error}=await client.from("event_sessions").select("id,user_id,public_display_name,status,started_at,finished_at,activity_id").eq("event_id",eventId).order("started_at",{ascending:true});
+ if(error){table.innerHTML='<div class="empty-list">Laporan tidak dapat dimuat.</div>';message.textContent=error.message;return;}
+ const rows=sessions||[],activityIds=[...new Set(rows.map(x=>x.activity_id).filter(Boolean))];
+ let activities=[];
+ if(activityIds.length){
+  const {data,error:activityError}=await client.from("recorded_activities").select("id,title,status,active_duration_seconds,distance_meters,elevation_gain_meters,started_at,finished_at").in("id",activityIds);
+  if(activityError){table.innerHTML='<div class="empty-list">Data aktivitas tidak dapat dimuat.</div>';message.textContent=activityError.message;return;}
+  activities=data||[];
+ }
+ const activityMap=new Map(activities.map(a=>[a.id,a]));
+ const grouped=new Map();
+ for(const session of rows){
+  const key=session.user_id||("session:"+session.id);
+  if(!grouped.has(key))grouped.set(key,{name:session.public_display_name||"Peserta tanpa nama",attempts:[]});
+  grouped.get(key).attempts.push({...session,activity:activityMap.get(session.activity_id)||null});
+ }
+ const participants=[...grouped.values()].map(person=>{
+  const completed=person.attempts.filter(x=>x.status==="completed"&&x.activity?.status==="completed"&&Number.isFinite(Number(x.activity.active_duration_seconds)));
+  completed.sort((a,b)=>Number(a.activity.active_duration_seconds)-Number(b.activity.active_duration_seconds)||Number(b.activity.distance_meters||0)-Number(a.activity.distance_meters||0));
+  return {...person,best:completed[0]||null};
+ }).sort((a,b)=>a.name.localeCompare(b.name,"id"));
+ const finished=rows.filter(x=>x.status==="completed").length;
+ $("#report-unique-count").textContent=participants.length;
+ $("#report-attempt-count").textContent=rows.length;
+ $("#report-finished-count").textContent=finished;
+ $("#report-other-count").textContent=rows.length-finished;
+ if(!participants.length){table.innerHTML='<div class="empty-list">Belum ada peserta yang masuk ke event ini.</div>';return;}
+ table.innerHTML='<table class="data-table"><thead><tr><th>Peserta</th><th>Percobaan</th><th>Hasil terbaik</th><th>Durasi</th><th>Jarak</th><th>Status</th></tr></thead><tbody>'+
+ participants.map(person=>{
+  const best=person.best,activity=best?.activity;
+  const attemptRows=person.attempts.map((x,i)=>{
+   const a=x.activity;
+   return '<div class="report-attempt"><strong>Percobaan '+(i+1)+'</strong> · '+escapeHtml(x.status)+' · '+reportDate(x.started_at)+' · '+(a?formatReportDuration(a.active_duration_seconds)+' · '+(a.distance_meters==null?"—":(Number(a.distance_meters)/1000).toFixed(2)+" km"):"Belum ada rekaman aktivitas")+'</div>';
+  }).join("");
+  return '<tr><td>'+escapeHtml(person.name)+'</td><td>'+person.attempts.length+'</td><td>'+(best?'Percobaan '+(person.attempts.indexOf(best)+1):'—')+'</td><td>'+(activity?formatReportDuration(activity.active_duration_seconds):'—')+'</td><td>'+(activity?.distance_meters==null?'—':(Number(activity.distance_meters)/1000).toFixed(2)+' km')+'</td><td>'+(best?'Selesai':person.attempts.some(x=>x.status==="active")?'Aktif':'Belum ada hasil selesai')+'</td></tr><tr class="report-history-row"><td colspan="6"><details><summary>Lihat '+person.attempts.length+' riwayat percobaan</summary>'+attemptRows+'</details></td></tr>';
+ }).join("")+'</tbody></table>';
+}
+$("#event-report-select")?.addEventListener("change",e=>loadEventReport(e.target.value));
+
 $("#refresh-live-monitoring")?.addEventListener("click",loadLiveMonitoring);
 
 // NAVIKITA application visual manager
