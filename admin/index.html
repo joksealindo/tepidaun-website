@@ -143,6 +143,19 @@
         <div class="section-intro"><div><p class="eyebrow">NAVIKITA / OPERASIONAL</p><h2>Monitoring peserta.</h2><p class="muted">Atur siaran lokasi publik dan pantau sesi peserta yang sedang aktif. Halaman publik hanya menampilkan posisi yang telah mendapat persetujuan.</p></div><button id="refresh-live-monitoring" class="button subtle" type="button">↻ Perbarui</button></div>
         <div class="stats-row"><div class="stat-card"><span>Event tersedia</span><strong id="live-event-total">0</strong></div><div class="stat-card"><span>Live aktif</span><strong id="live-event-enabled">0</strong></div><div class="stat-card"><span>Peserta aktif</span><strong id="live-participant-total">0</strong></div></div>
         <div id="live-monitoring-list" class="product-list"><div class="loading">Memuat monitoring…</div></div>
+        <section class="report-panel">
+          <div class="editor-heading"><div><p class="eyebrow">ARSIP / HASIL EVENT</p><h3>Laporan peserta</h3><p class="muted">Satu peserta dihitung satu kali. Hasil terbaik menjadi hasil utama, seluruh percobaan tetap tersimpan.</p></div></div>
+          <label for="event-report-select">Pilih event</label>
+          <select id="event-report-select"><option value="">Pilih event untuk melihat laporan</option></select>
+          <div class="stats-row report-stats">
+            <div class="stat-card"><span>Peserta unik</span><strong id="report-unique-count">0</strong></div>
+            <div class="stat-card"><span>Sesi / percobaan</span><strong id="report-attempt-count">0</strong></div>
+            <div class="stat-card"><span>Selesai</span><strong id="report-finished-count">0</strong></div>
+            <div class="stat-card"><span>Belum selesai / batal</span><strong id="report-other-count">0</strong></div>
+          </div>
+          <div id="event-report-table" class="table-wrap"><div class="empty-list">Pilih event untuk memuat laporan.</div></div>
+          <p id="event-report-message" class="message" role="status"></p>
+        </section>
         <p id="live-monitoring-message" class="message" role="status"></p>
       </section>
       <section id="view-navikita-media" class="view" hidden>
