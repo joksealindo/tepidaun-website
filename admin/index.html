@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f7f6">
   <title>Dashboard Admin — Tepidaun</title>
-  <link rel="stylesheet" href="admin.css?v=20261230-1">
+  <link rel="stylesheet" href="admin.css?v=20261230-2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -142,7 +142,6 @@
       <section id="view-navikita-monitoring" class="view" hidden>
         <div class="section-intro"><div><p class="eyebrow">NAVIKITA / OPERASIONAL</p><h2>Monitoring peserta.</h2><p class="muted">Atur siaran lokasi publik dan pantau sesi peserta yang sedang aktif. Halaman publik hanya menampilkan posisi yang telah mendapat persetujuan.</p></div><button id="refresh-live-monitoring" class="button subtle" type="button">↻ Perbarui</button></div>
         <div class="stats-row"><div class="stat-card"><span>Event tersedia</span><strong id="live-event-total">0</strong></div><div class="stat-card"><span>Live aktif</span><strong id="live-event-enabled">0</strong></div><div class="stat-card"><span>Peserta aktif</span><strong id="live-participant-total">0</strong></div></div>
-        <div id="live-monitoring-list" class="product-list"><div class="loading">Memuat monitoring…</div></div>
         <section class="report-panel">
           <div class="editor-heading"><div><p class="eyebrow">ARSIP / HASIL EVENT</p><h3>Laporan peserta</h3><p class="muted">Satu peserta dihitung satu kali. Hasil terbaik menjadi hasil utama, seluruh percobaan tetap tersimpan.</p></div></div>
           <label for="event-report-select">Pilih event</label>
@@ -156,6 +155,8 @@
           <div id="event-report-table" class="table-wrap"><div class="empty-list">Pilih event untuk memuat laporan.</div></div>
           <p id="event-report-message" class="message" role="status"></p>
         </section>
+        <div id="live-monitoring-list" class="product-list"><div class="loading">Memuat monitoring…</div></div>
+
         <p id="live-monitoring-message" class="message" role="status"></p>
       </section>
       <section id="view-navikita-media" class="view" hidden>
@@ -272,6 +273,6 @@
     <div class="dialog-actions"><button type="button" id="reject-payment" class="button subtle">Tolak bukti</button><button type="button" id="approve-payment" class="button primary">Terima pembayaran</button></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="admin.js?v=20261230-2"></script>
+  <script src="admin.js?v=20261230-3"></script>
 </body>
 </html>
