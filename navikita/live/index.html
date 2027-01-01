@@ -5,66 +5,131 @@
 <meta name="theme-color" content="#f7f7f6"><title>Live Event — NAVIKITA</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#f7f7f6;--paper:#fff;--ink:#24231f;--muted:#77756f;--line:#e7e5e1;--olive:#616d2e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-header{padding:20px clamp(18px,4vw,48px);background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
-.brand{font-size:23px;font-weight:800;letter-spacing:-1px;text-decoration:none;color:var(--ink)}.brand span{font-weight:400}
-main{max-width:1180px;margin:auto;padding:28px 18px 55px}.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:700;color:#858278;margin:0 0 9px}
-h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.2px;margin:0 0 7px}.muted{color:var(--muted);line-height:1.55;font-size:13px}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0}.toolbar select,.toolbar button{font:inherit;border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:#fff;color:var(--ink)}
-.toolbar select{min-width:min(100%,280px)}.toolbar button{background:var(--olive);color:#fff;border-color:var(--olive);font-weight:650}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px}.stat span{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.stat strong{font-size:23px}
-.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:14px;align-items:start}#map{height:570px;border-radius:13px;border:1px solid var(--line);background:#ecebe6;z-index:1}
-.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.panel h2{font-size:15px;margin:0 0 12px}.participants{display:grid;gap:8px;max-height:510px;overflow:auto}.participant{border:1px solid var(--line);border-radius:9px;padding:11px;display:grid;gap:5px}.participant strong{font-size:13px}.participant small{color:var(--muted);font-size:10px}
-.notice{padding:13px 15px;border-radius:9px;background:#eeede8;color:#656258;font-size:12px;line-height:1.5;margin:14px 0}
-footer{font-size:11px;color:var(--muted);text-align:center;padding:25px 12px}
-@media(max-width:760px){header{padding:15px 17px}.layout{grid-template-columns:1fr}#map{height:430px}.participants{max-height:300px}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:20px}}
+:root{--ink:#20231f;--muted:#777b73;--line:#e8e8e3;--orange:#ed6b1d;--panel:#fff;--shadow:0 8px 30px rgba(27,35,25,.16)}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#e8e8e1}
+#map{position:fixed;inset:0;width:100%;height:100%;z-index:0;background:#e8e8e1}
+.leaflet-control-attribution{font-size:10px!important}
+.brand-card{position:fixed;z-index:500;top:25px;left:25px;min-width:210px;min-height:68px;padding:12px 18px;border:1px solid rgba(40,50,35,.2);border-radius:12px;background:rgba(255,255,255,.94);box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#52623a,#9b9b63);display:grid;place-items:center;color:#fff;font-weight:850;font-size:18px;letter-spacing:-1px}
+.brand-name{font-size:19px;line-height:1;font-weight:850;letter-spacing:-1px}.brand-name span{color:var(--orange)}
+.brand-sub{font-size:9px;letter-spacing:.19em;font-weight:700;color:#72766d;margin-top:5px}
+.panel{position:fixed;z-index:500;top:22px;right:22px;bottom:22px;width:min(370px,calc(100vw - 44px));background:var(--panel);border:1px solid rgba(35,40,30,.2);border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.panel-head{padding:25px 23px 16px;border-bottom:1px solid var(--line)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel h1{font-size:21px;font-weight:500;letter-spacing:-.55px;margin:0}
+.live-pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;background:#edf5e9;color:#3e7139;padding:5px 9px;font-size:10px;font-weight:750;letter-spacing:.05em}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#4b9b45}
+.event-select{width:100%;margin-top:14px;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fafaf8;color:var(--ink);font:inherit;font-size:12px}
+.column-head,.participant{display:grid;grid-template-columns:27px minmax(0,1fr) 48px 58px;gap:8px;align-items:center}
+.column-head{padding:13px 22px 8px;color:#85877f;font-size:9px;letter-spacing:.09em;font-weight:750}
+.participants{overflow:auto;padding:0 12px 12px;flex:1}
+.participant{padding:12px 10px;border-radius:11px;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
+.participant:hover{background:#faf8f4;border-color:#eee9e1}
+.participant.leader{background:#fff8f1;border-color:#f7dfcb}
+.rank{font-size:13px;font-weight:750;color:#85877f;font-variant-numeric:tabular-nums}
+.leader .rank{color:var(--orange)}
+.person{min-width:0}
+.person-name{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress-track{height:4px;background:#eeeae4;border-radius:10px;overflow:hidden;margin-top:7px}
+.progress-fill{height:100%;background:var(--orange);border-radius:10px}
+.percent,.distance{font-size:11px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.distance{font-weight:650}
+.panel-foot{border-top:1px solid var(--line);padding:12px 22px 15px;color:var(--muted);font-size:10px;line-height:1.45;display:flex;justify-content:space-between;gap:10px}
+.panel-foot strong{color:#51564d;font-weight:650}
+.empty{padding:18px 10px;color:var(--muted);font-size:12px;line-height:1.55}
+.refresh-button{position:fixed;z-index:500;left:25px;bottom:24px;border:0;border-radius:30px;background:#fff;color:#343a30;padding:10px 14px;box-shadow:var(--shadow);font-weight:650;cursor:pointer}
+.refresh-button:active{transform:translateY(1px)}
+@media(max-width:700px){
+ .brand-card{top:12px;left:12px;min-width:0;min-height:50px;padding:8px 11px}.brand-mark{width:29px;height:29px}.brand-name{font-size:16px}.brand-sub{font-size:8px}
+ .panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:46vh;border-radius:16px}
+ .panel-head{padding:13px 15px 10px}.panel h1{font-size:16px}.event-select{margin-top:8px;padding:7px}
+ .column-head{padding:9px 15px 5px}.participants{padding:0 7px 7px}.participant{padding:9px 8px}
+ .panel-foot{padding:8px 15px}.refresh-button{left:auto;right:14px;bottom:calc(46vh + 20px)}
+}
 </style>
 </head>
 <body>
-<header><a class="brand" href="../../">tepi<span>daun</span></a><span class="eyebrow">NAVIKITA · LIVE EVENT</span></header>
-<main>
-<p class="eyebrow">PEMANTAUAN PUBLIK</p><h1 id="event-title">Live Event NAVIKITA</h1>
-<p class="muted">Pantau posisi peserta yang menyetujui berbagi lokasi. Pembaruan ditampilkan dengan jeda untuk menjaga privasi peserta.</p>
-<div class="toolbar"><label for="event-select" class="eyebrow">PILIH EVENT</label><select id="event-select"><option value="">Memuat event…</option></select><button id="refresh" type="button">↻ Perbarui</button></div>
-<div class="stats"><div class="stat"><span>Peserta terpantau</span><strong id="participant-count">—</strong></div><div class="stat"><span>Status siaran</span><strong id="live-status">—</strong></div><div class="stat"><span>Pembaruan terakhir</span><strong id="last-update">—</strong></div></div>
-<div class="layout"><div><div id="map" aria-label="Peta posisi peserta"></div><div class="notice" id="notice">Memuat data Live Event…</div></div><aside class="panel"><h2>Peserta terpantau</h2><div id="participants" class="participants"><p class="muted">Menunggu data…</p></div></aside></div>
-</main><footer>Lokasi hanya ditampilkan selama sesi event aktif dan persetujuan berbagi lokasi masih berlaku.</footer>
+<div id="map" aria-label="Peta jalur dan posisi peserta"></div>
+<div class="brand-card" aria-label="Identitas NAVIKITA Live Event">
+ <div class="brand-mark">T</div><div><div class="brand-name">tepi<span>daun</span></div><div class="brand-sub">NAVIKITA · LIVE EVENT</div></div>
+</div>
+<aside class="panel">
+ <div class="panel-head">
+  <div class="head-row"><h1>PESERTA RACE</h1><span class="live-pill"><i class="live-dot"></i><span id="live-status">MEMUAT</span></span></div>
+  <select id="event-select" class="event-select" aria-label="Pilih event"><option value="">Memuat event…</option></select>
+ </div>
+ <div class="column-head"><span>POS</span><span>NAMA PESERTA</span><span style="text-align:right">PROGRES</span><span style="text-align:right">JARAK</span></div>
+ <div id="participants" class="participants"><div class="empty">Menunggu data peserta…</div></div>
+ <div class="panel-foot"><span><strong id="participant-count">0</strong> peserta terpantau</span><span>Update <strong id="last-update">—</strong></span></div>
+</aside>
+<button id="refresh" class="refresh-button" type="button">↻ Perbarui</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const SUPABASE_URL="https://woiwusrwbrsrabswjxal.supabase.co";
 const ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE";
-const $=s=>document.querySelector(s),map=L.map("map").setView([-7.4,110.2],10);
+const EVENT_BUCKET="navikita-app-media";
+const $=s=>document.querySelector(s);
+const map=L.map("map",{zoomControl:true}).setView([-7.4,110.2],10);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
-let markers=[],selectedEvent=new URLSearchParams(location.search).get("event_id")||"",timer=null;
+let markers=[],routeLayer=null,selectedEvent=new URLSearchParams(location.search).get("event_id")||"",events=[],routePoints=[],routeCumulative=[],routeLength=0,hasInitialFit=false,timer=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function clearMarkers(){markers.forEach(m=>map.removeLayer(m));markers=[]}
+function haversine(a,b){const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(v))}
+function parseGpx(xmlText){
+ const xml=new DOMParser().parseFromString(xmlText,"application/xml");if(xml.querySelector("parsererror"))throw new Error("GPX event tidak valid.");
+ const nodes=[...xml.querySelectorAll("trkpt, rtept")],pts=nodes.map(n=>({lat:Number(n.getAttribute("lat")),lon:Number(n.getAttribute("lon"))})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
+ if(pts.length<2)throw new Error("Jalur GPX tidak memiliki cukup titik.");
+ routePoints=pts;routeCumulative=[0];for(let i=1;i<pts.length;i++)routeCumulative.push(routeCumulative[i-1]+haversine(pts[i-1],pts[i]));routeLength=routeCumulative[routeCumulative.length-1];
+ if(routeLayer)map.removeLayer(routeLayer);routeLayer=L.polyline(pts.map(p=>[p.lat,p.lon]),{color:"#ed6b1d",weight:5,opacity:.95,lineCap:"round",lineJoin:"round"}).addTo(map);
+ if(!hasInitialFit){map.fitBounds(routeLayer.getBounds(),{padding:[45,45]});hasInitialFit=true}
+}
+function nearestProgress(point){
+ if(routePoints.length<2)return null;let best=Infinity,bestMeters=0;
+ for(let i=0;i<routePoints.length-1;i++){
+  const a=routePoints[i],b=routePoints[i+1],lat0=(a.lat+b.lat+point.lat)/3*Math.PI/180,scaleX=111320*Math.cos(lat0),scaleY=110540;
+  const ax=a.lon*scaleX,ay=a.lat*scaleY,bx=b.lon*scaleX,by=b.lat*scaleY,px=point.lon*scaleX,py=point.lat*scaleY,dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+  const t=len2?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len2)):0,ex=ax+t*dx,ey=ay+t*dy,dist=(px-ex)**2+(py-ey)**2;
+  if(dist<best){best=dist;bestMeters=routeCumulative[i]+Math.sqrt(len2)*t}
+ }
+ if(best>250*250)return null;
+ return {meters:Math.min(routeLength,Math.max(0,bestMeters)),percent:Math.min(100,Math.max(0,bestMeters/routeLength*100))};
+}
+function formatKm(m){return (m/1000).toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+" km"}
 async function loadEvents(){
- const res=await fetch(SUPABASE_URL+"/rest/v1/navikita_events?select=id,name&is_published=eq.true&live_enabled=eq.true&order=sort_order.asc",{headers:{apikey:ANON_KEY,Authorization:"Bearer "+ANON_KEY}});
- if(!res.ok)throw new Error("Daftar event publik gagal dimuat.");
- const events=await res.json(),select=$("#event-select");
+ const res=await fetch(SUPABASE_URL+"/rest/v1/navikita_events?select=id,name,gpx_path&is_published=eq.true&live_enabled=eq.true&order=sort_order.asc",{headers:{apikey:ANON_KEY,Authorization:"Bearer "+ANON_KEY}});
+ if(!res.ok)throw new Error("Daftar event gagal dimuat.");
+ events=await res.json();const select=$("#event-select");
  select.innerHTML=events.length?events.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join(""):'<option value="">Belum ada Live Event aktif</option>';
  if(selectedEvent&&events.some(e=>e.id===selectedEvent))select.value=selectedEvent;else selectedEvent=select.value||"";
- select.addEventListener("change",()=>{selectedEvent=select.value;const u=new URL(location.href);if(selectedEvent)u.searchParams.set("event_id",selectedEvent);else u.searchParams.delete("event_id");history.replaceState({}, "",u);refreshFeed()});
+ select.addEventListener("change",()=>{selectedEvent=select.value;const u=new URL(location.href);if(selectedEvent)u.searchParams.set("event_id",selectedEvent);else u.searchParams.delete("event_id");history.replaceState({}, "",u);hasInitialFit=false;loadSelectedRoute().then(safeRefresh)});
+}
+async function loadSelectedRoute(){
+ const event=events.find(e=>e.id===selectedEvent);routePoints=[];routeCumulative=[];routeLength=0;hasInitialFit=false;
+ if(routeLayer){map.removeLayer(routeLayer);routeLayer=null}
+ if(!event?.gpx_path)return;
+ const url=SUPABASE_URL+"/storage/v1/object/public/"+EVENT_BUCKET+"/"+event.gpx_path.split("/").map(encodeURIComponent).join("/");
+ const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("File GPX event tidak dapat dimuat.");
+ parseGpx(await res.text());
 }
 async function refreshFeed(){
- if(!selectedEvent){$("#event-title").textContent="Belum ada Live Event aktif";$("#notice").textContent="Panitia belum mengaktifkan siaran publik untuk event mana pun.";$("#participant-count").textContent="0";$("#live-status").textContent="NONAKTIF";$("#participants").innerHTML='<p class="muted">Belum ada event yang disiarkan.</p>';clearMarkers();return}
- $("#notice").textContent="Memperbarui posisi peserta…";
+ if(!selectedEvent){$("#live-status").textContent="NONAKTIF";$("#participant-count").textContent="0";$("#participants").innerHTML='<div class="empty">Belum ada event yang disiarkan.</div>';clearMarkers();return}
  const res=await fetch(SUPABASE_URL+"/functions/v1/public-event-live?event_id="+encodeURIComponent(selectedEvent),{headers:{apikey:ANON_KEY}});
- if(!res.ok)throw new Error("Data Live Event belum dapat dimuat (HTTP "+res.status+").");
- const data=await res.json();
- $("#event-title").textContent=data.event?.name||"Live Event NAVIKITA";
- $("#participant-count").textContent=data.participant_count??data.participants?.length??0;
- $("#live-status").textContent=data.event?"AKTIF":"NONAKTIF";
+ if(!res.ok)throw new Error("Data peserta gagal dimuat (HTTP "+res.status+").");
+ const data=await res.json(),people=(data.participants||[]).map((p,i)=>{const progress=nearestProgress({lat:Number(p.latitude),lon:Number(p.longitude)});return {...p,_progress:progress,_index:i}}).filter(p=>p._progress);
+ people.sort((a,b)=>b._progress.meters-a._progress.meters);
+ $("#live-status").textContent=data.event?"LIVE":"NONAKTIF";
+ $("#participant-count").textContent=String(people.length);
  $("#last-update").textContent=new Date(data.generated_at||Date.now()).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
- const people=data.participants||[];$("#participants").innerHTML=people.length?people.map((p,i)=>'<article class="participant"><strong>'+esc(p.name||("Peserta "+(i+1)))+'</strong><small>Posisi diperbarui '+new Date(p.location_updated_at).toLocaleTimeString("id-ID")+'</small></article>').join(""):'<p class="muted">Belum ada posisi peserta yang memenuhi syarat untuk ditampilkan. Data posisi ditampilkan setelah jeda privasi.</p>';
+ $("#participants").innerHTML=people.length?people.map((p,i)=>'<article class="participant '+(i===0?"leader":"")+'" data-person="'+i+'" title="Pusatkan peta ke '+esc(p.name)+'"><span class="rank">'+String(i+1).padStart(2,"0")+'</span><div class="person"><div class="person-name">'+esc(p.name||("Peserta "+(i+1)))+'</div><div class="progress-track"><div class="progress-fill" style="width:'+p._progress.percent.toFixed(1)+'%"></div></div></div><span class="percent">'+Math.round(p._progress.percent)+'%</span><span class="distance">'+formatKm(p._progress.meters)+'</span></article>').join(""):'<div class="empty">Belum ada posisi peserta pada jalur GPX yang memenuhi jeda privasi. Posisi akan muncul setelah data tersedia.</div>';
  clearMarkers();const bounds=[];
- people.forEach((p,i)=>{const lat=Number(p.latitude),lon=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;const m=L.marker([lat,lon]).addTo(map).bindPopup("<strong>"+esc(p.name||("Peserta "+(i+1)))+"</strong>");markers.push(m);bounds.push([lat,lon])});
- if(bounds.length){if(bounds.length===1)map.setView(bounds[0],15);else map.fitBounds(bounds,{padding:[28,28],maxZoom:15})}
- $("#notice").textContent=people.length?"Lokasi ditampilkan dengan jeda minimal 20 detik. Sinyal yang lebih lama dari 90 detik tidak ditampilkan.":"Belum ada posisi terbaru yang memenuhi syarat. Ini tidak selalu berarti peserta tidak bergerak.";
+ people.forEach((p,i)=>{const lat=Number(p.latitude),lon=Number(p.longitude);const icon=L.divIcon({className:"",html:'<div style="width:27px;height:27px;border:3px solid white;border-radius:50%;background:'+(i===0?"#ed6b1d":"#326fbd")+';box-shadow:0 2px 8px #0005;color:white;font-size:11px;font-weight:800;display:grid;place-items:center">'+(i+1)+'</div>',iconSize:[27,27],iconAnchor:[13,13]});const m=L.marker([lat,lon],{icon}).addTo(map).bindPopup("<strong>"+esc(p.name||("Peserta "+(i+1)))+"</strong><br>"+Math.round(p._progress.percent)+"% · "+formatKm(p._progress.meters));markers.push(m);bounds.push([lat,lon])});
+ $("#participants").querySelectorAll("[data-person]").forEach(el=>el.addEventListener("click",()=>{const p=people[Number(el.dataset.person)];if(p){map.flyTo([Number(p.latitude),Number(p.longitude)],Math.max(map.getZoom(),14),{duration:.5});markers[Number(el.dataset.person)]?.openPopup()}}));
+ if(!hasInitialFit&&routeLayer){map.fitBounds(routeLayer.getBounds(),{padding:[45,45]});hasInitialFit=true}
 }
-async function safeRefresh(){try{await refreshFeed()}catch(e){$("#notice").textContent=e.message;$("#live-status").textContent="GANGGUAN"}}
+async function safeRefresh(){try{await refreshFeed()}catch(e){$("#live-status").textContent="GANGGUAN";$("#participants").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
 $("#refresh").addEventListener("click",safeRefresh);
-(async()=>{try{await loadEvents();await safeRefresh();timer=setInterval(safeRefresh,15000)}catch(e){$("#notice").textContent=e.message;$("#event-select").innerHTML='<option value="">Gagal memuat event</option>'}})();
+(async()=>{try{await loadEvents();await loadSelectedRoute();await safeRefresh();timer=setInterval(safeRefresh,15000)}catch(e){$("#live-status").textContent="GANGGUAN";$("#participants").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})();
 </script>
 </body></html>
