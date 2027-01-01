@@ -71,7 +71,7 @@ const SUPABASE_URL="https://woiwusrwbrsrabswjxal.supabase.co";
 const ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXd1c3J3YnJzcmFic3dqeGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQwNjUsImV4cCI6MjExMTI2MDA2NX0.NIRo5YW2EeHYv5JvWRn8jhjsDIKrjcXKFSOqdqi04yE";
 const EVENT_BUCKET="navikita-app-media";
 const $=s=>document.querySelector(s);
-const map=L.map("map",{zoomControl:false,scrollWheelZoom:true,doubleClickZoom:true,touchZoom:true}.setView([-7.4,110.2],10);
+const map=L.map("map",{zoomControl:false,scrollWheelZoom:true,doubleClickZoom:true,touchZoom:true}).setView([-7.4,110.2],10);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
 let markers=[],routeLayer=null,selectedEvent=new URLSearchParams(location.search).get("event_id")||"",events=[],routePoints=[],routeCumulative=[],routeLength=0,hasInitialFit=false,timer=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
